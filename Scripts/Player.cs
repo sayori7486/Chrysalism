@@ -3,6 +3,7 @@ using Godot;
 
 public partial class Player : CharacterBody2D
 {
+	private const float DamageBoostMultiplier = 1.5f;
 	private const float DashStaminaCost = 0.5f;
 	private const float DashDurationSeconds = 0.15f;
 	private const float DashSpeedMultiplier = 3.0f;
@@ -63,8 +64,42 @@ public partial class Player : CharacterBody2D
 	private bool _hasPermanentHealthEffect;
 	private bool _isAttacking;
 	private bool _projectileSpawned;
+	private bool _debugInfiniteStamina;
 
 	public float Stamina => _stamina;
+
+	public void SetDebugInfiniteStamina(bool enabled)
+	{
+		if (!OS.IsDebugBuild())
+		{
+			return;
+		}
+
+		_debugInfiniteStamina = enabled;
+		if (enabled)
+		{
+			SetStamina(1.0f);
+		}
+	}
+
+	public void DebugRefillStamina()
+	{
+		if (OS.IsDebugBuild())
+		{
+			SetStamina(1.0f);
+		}
+	}
+
+	public void DebugTeleport(Vector2 globalPosition)
+	{
+		if (!OS.IsDebugBuild())
+		{
+			return;
+		}
+
+		GlobalPosition = globalPosition;
+		Velocity = Vector2.Zero;
+	}
 
 	public override void _EnterTree()
 	{
@@ -199,6 +234,7 @@ public partial class Player : CharacterBody2D
 		}
 
 		_camera.Enabled = FollowPlayer;
+		_camera.Zoom = new Vector2(0.7f, 0.7f);
 		_camera.LimitLeft = (int)CameraLimits.Position.X;
 		_camera.LimitTop = (int)CameraLimits.Position.Y;
 		_camera.LimitRight = (int)(CameraLimits.Position.X + CameraLimits.Size.X);
@@ -345,6 +381,12 @@ public partial class Player : CharacterBody2D
 
 	private void UpdateStamina(float delta)
 	{
+		if (_debugInfiniteStamina)
+		{
+			SetStamina(1.0f);
+			return;
+		}
+
 		if (_dashTimeRemaining > 0.0f)
 		{
 			return;
@@ -462,7 +504,7 @@ public partial class Player : CharacterBody2D
 		float damageMultiplier = 1.0f;
 		if (HasEffect(Collectible.EffectType.DamageBoost))
 		{
-			damageMultiplier *= 1.15f;
+			damageMultiplier *= DamageBoostMultiplier;
 		}
 
 		if (HasEffect(Collectible.EffectType.Rainbow))

@@ -69,14 +69,14 @@ script = ExtResource("2_mf7ev")
 
 [node name="InventoryHUD" type="CanvasLayer" parent="." unique_id=518303758]
 script = ExtResource("3_8c3xh")
-ObjectiveText = "Derrote as criaturas e Colete as flores "
+ObjectiveText = "Derrote as criaturas e Colete as flores."
 
 [node name="DialogueUI" parent="." unique_id=937754200 instance=ExtResource("10_dialogue")]
 Dialogue = ExtResource("6_dialogue_data")
 PlayerPortrait = ExtResource("7_y6wel")
 PortraitPosition = Vector2(6, -10)
 PortraitScale = Vector2(0.01, 0.01)
-SpeakerFontSize = 5
+SpeakerFontSize = 6
 TextFontSize = 4
 CharactersPerSecond = 12.0
 
@@ -287,31 +287,31 @@ polygon = PackedVector2Array(11, -405, 25, -408, 37, -413, 42, -418, 44, -422, 4
 position = Vector2(5, 463)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore" unique_id=1667670531]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -109, -176, -93, -176, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore2" type="StaticBody2D" parent="Collisions" unique_id=1585243931 groups=["cat_ignored_collisions"]]
 position = Vector2(-133, 421)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore2" unique_id=1056511686]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -110, -176, -94, -177, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore3" type="StaticBody2D" parent="Collisions" unique_id=318546619 groups=["cat_ignored_collisions"]]
 position = Vector2(-220, 562)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore3" unique_id=1001814112]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -110, -176, -93, -177, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore4" type="StaticBody2D" parent="Collisions" unique_id=1332091225 groups=["cat_ignored_collisions"]]
 position = Vector2(-373, 403)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore4" unique_id=1244513570]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -111, -177, -93, -178, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore5" type="StaticBody2D" parent="Collisions" unique_id=1758486982 groups=["cat_ignored_collisions"]]
 position = Vector2(-46, 293)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore5" unique_id=639738970]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -108, -176, -94, -175, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore6" type="StaticBody2D" parent="Collisions" unique_id=1681437197 groups=["cat_ignored_collisions"]]
 position = Vector2(-43, 57)
@@ -323,73 +323,73 @@ polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -
 position = Vector2(-249, -53)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore7" unique_id=1431146692]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -110, -177, -93, -177, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore8" type="StaticBody2D" parent="Collisions" unique_id=1382239697 groups=["cat_ignored_collisions"]]
 position = Vector2(-424, -92)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore8" unique_id=1143501167]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -110, -178, -94, -179, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore9" type="StaticBody2D" parent="Collisions" unique_id=1652716830 groups=["cat_ignored_collisions"]]
 position = Vector2(-415, 105)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore9" unique_id=843438740]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -110, -176, -93, -177, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore10" type="StaticBody2D" parent="Collisions" unique_id=1392702838 groups=["cat_ignored_collisions"]]
 position = Vector2(284, 316)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore10" unique_id=137482043]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -111, -178, -93, -179, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore11" type="StaticBody2D" parent="Collisions" unique_id=1323244811 groups=["cat_ignored_collisions"]]
 position = Vector2(191, 571)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore11" unique_id=484802863]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -111, -179, -92, -179, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore12" type="StaticBody2D" parent="Collisions" unique_id=1922967500 groups=["cat_ignored_collisions"]]
 position = Vector2(572, 565)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore12" unique_id=1164048475]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -111, -177, -92, -179, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore13" type="StaticBody2D" parent="Collisions" unique_id=445418989 groups=["cat_ignored_collisions"]]
 position = Vector2(488, 460)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore13" unique_id=1222093986]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -110, -177, -92, -178, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore14" type="StaticBody2D" parent="Collisions" unique_id=1147843363 groups=["cat_ignored_collisions"]]
 position = Vector2(590, 346)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore14" unique_id=1924704908]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -110, -179, -93, -179, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore15" type="StaticBody2D" parent="Collisions" unique_id=1494124474 groups=["cat_ignored_collisions"]]
 position = Vector2(593, 100)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore15" unique_id=1804565474]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -110, -176, -93, -177, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore16" type="StaticBody2D" parent="Collisions" unique_id=782602821 groups=["cat_ignored_collisions"]]
 position = Vector2(605, -71)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore16" unique_id=809606547]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -110, -179, -93, -179, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore17" type="StaticBody2D" parent="Collisions" unique_id=336420124 groups=["cat_ignored_collisions"]]
 position = Vector2(350, 25)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore17" unique_id=2113350848]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -111, -180, -92, -181, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="arvore18" type="StaticBody2D" parent="Collisions" unique_id=383944702 groups=["cat_ignored_collisions"]]
 position = Vector2(239, 112)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore18" unique_id=962753487]
-polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -120, -191, -81, -191, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
+polygon = PackedVector2Array(-90, -162, -90, -161, -91, -160, -93, -158, -103, -158, -103, -157, -107, -157, -108, -158, -112, -159, -113, -160, -113, -162, -111, -164, -110, -167, -110, -170, -111, -178, -92, -179, -93, -171, -94, -170, -94, -165, -93, -165, -92, -163)
 
 [node name="Porta" type="Area2D" parent="." unique_id=192027149]
 position = Vector2(0, -308)

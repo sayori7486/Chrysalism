@@ -20,6 +20,7 @@ public partial class PlayerHealth : Node
 	private Tween _hitFlashTween = null!;
 	private float _invulnerabilityRemaining;
 	private bool _gameOverStarted;
+	private bool _debugInvulnerable;
 
 	public override void _EnterTree()
 	{
@@ -56,7 +57,7 @@ public partial class PlayerHealth : Node
 
 	public void TakeDamage(int amount = 1)
 	{
-		if (CurrentHealth <= 0 || _invulnerabilityRemaining > 0.0f)
+		if (_debugInvulnerable || CurrentHealth <= 0 || _invulnerabilityRemaining > 0.0f)
 		{
 			return;
 		}
@@ -76,6 +77,65 @@ public partial class PlayerHealth : Node
 		{
 			GetTree().Paused = true;
 		}
+	}
+
+	public void SetDebugInvulnerable(bool enabled)
+	{
+		if (!OS.IsDebugBuild())
+		{
+			return;
+		}
+
+		_debugInvulnerable = enabled;
+		if (enabled)
+		{
+			DebugRefillHealth();
+		}
+	}
+
+	public void DebugRefillHealth()
+	{
+		if (!OS.IsDebugBuild())
+		{
+			return;
+		}
+
+		bool wasDead = CurrentHealth <= 0;
+		if (_hitFlashTween != null && _hitFlashTween.IsRunning())
+		{
+			_hitFlashTween.Kill();
+		}
+
+		CurrentHealth = MaxHealth;
+		_invulnerabilityRemaining = 0.0f;
+		if (_sprite != null)
+		{
+			Color modulation = _sprite.Modulate;
+			modulation.A = _originalSpriteAlpha;
+			_sprite.Modulate = modulation;
+		}
+
+		EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
+		if (!wasDead)
+		{
+			return;
+		}
+
+		_gameOverStarted = false;
+		ProcessMode = ProcessModeEnum.Inherit;
+		Node currentScene = GetTree().CurrentScene;
+		if (currentScene != null)
+		{
+			foreach (Node child in currentScene.GetChildren())
+			{
+				if (child is GameOverScreen)
+				{
+					child.QueueFree();
+				}
+			}
+		}
+
+		GetTree().Paused = false;
 	}
 
 	public void IncreaseMaxHealth(int amount = 1)

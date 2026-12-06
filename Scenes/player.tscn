@@ -109,9 +109,9 @@ region = Rect2(46, 0, 23, 32)
 atlas = ExtResource("2_fkybt")
 region = Rect2(23, 0, 23, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_pu2lt"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_sscpr"]
 atlas = ExtResource("2_fkybt")
-region = Rect2(69, 0, 23, 32)
+region = Rect2(70, 0, 23, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p1odr"]
 atlas = ExtResource("8_h4iuc")
@@ -267,7 +267,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_ypfnu")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_xuaoq")
+"texture": SubResource("AtlasTexture_ypfnu")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_wohnl")
@@ -287,7 +287,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_nv4vc")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_8gxox")
+"texture": SubResource("AtlasTexture_nv4vc")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_11gg7")
@@ -307,7 +307,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_xwi16")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_sweqm")
+"texture": SubResource("AtlasTexture_xwi16")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ph33w")
@@ -327,7 +327,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_nmr2m")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ax3m3")
+"texture": SubResource("AtlasTexture_nmr2m")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_3vlem")
@@ -365,7 +365,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_pu2lt")
+"texture": SubResource("AtlasTexture_sscpr")
 }],
 "loop": 1,
 "name": &"idle_up",
@@ -386,7 +386,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"staff_down",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -435,7 +435,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"staff_left",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -452,7 +452,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"staff_right",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -469,7 +469,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"staff_up",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -486,7 +486,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"walk_down",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -503,7 +503,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"walk_left",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -520,7 +520,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"walk_right",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -537,7 +537,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"walk_up",
-"speed": 5.0
+"speed": 8.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_collision"]
@@ -556,7 +556,6 @@ ProjectileScene = ExtResource("7_projectile")
 position = Vector2(0, -16)
 sprite_frames = SubResource("SpriteFrames_mkerq")
 animation = &"idle_up"
-frame_progress = 0.60722643
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1791871106]
 position = Vector2(0, -6)

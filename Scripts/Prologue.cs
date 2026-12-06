@@ -74,6 +74,29 @@ public partial class Prologue : Control
 		TransitionToFirstLevel();
 	}
 
+	public bool DebugSkipToFirstLevel()
+	{
+		if (!OS.IsDebugBuild() || _transitioning)
+		{
+			return false;
+		}
+
+		_transitioning = true;
+		if (_isTyping && _typingTween.IsRunning())
+		{
+			_typingTween.Kill();
+		}
+
+		bool success = GetNode<SaveManager>("/root/SaveManager")
+			.DebugChangeScene("res://Scenes/penny's_room.tscn");
+		if (!success)
+		{
+			_transitioning = false;
+		}
+
+		return success;
+	}
+
 	private void BuildInterface()
 	{
 		_body = new Label

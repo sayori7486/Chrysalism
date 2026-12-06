@@ -33,16 +33,16 @@ content_margin_left = 10.0
 content_margin_top = 8.0
 content_margin_right = 10.0
 content_margin_bottom = 8.0
-bg_color = Color(1, 0.94, 0.91, 0.97)
+bg_color = Color(1, 0.9411765, 0.9098039, 0.5803922)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.72, 0.24, 0.45, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_volume_track"]
 bg_color = Color(0.89, 0.63, 0.72, 1)
@@ -247,7 +247,7 @@ theme_override_colors/font_hover_color = Color(0.72, 0.24, 0.45, 1)
 theme_override_font_sizes/font_size = 8
 text = "Tela cheia"
 
-[node name="CreditsButton" type="Button" parent="OptionsPanel/Contents"]
+[node name="CreditsButton" type="Button" parent="OptionsPanel/Contents" unique_id=1128299326]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.53, 0.17, 0.33, 1)
@@ -273,7 +273,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_options_button_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_options_button_focus")
 text = "Voltar"
 
-[node name="CreditsPanel" type="PanelContainer" parent="."]
+[node name="CreditsPanel" type="PanelContainer" parent="." unique_id=1675617570]
 visible = false
 layout_mode = 0
 anchor_left = 0.5
@@ -288,31 +288,41 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_options_panel")
 
-[node name="Contents" type="VBoxContainer" parent="CreditsPanel"]
+[node name="Contents" type="VBoxContainer" parent="CreditsPanel" unique_id=565689394]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Title" type="Label" parent="CreditsPanel/Contents"]
+[node name="Title" type="Label" parent="CreditsPanel/Contents" unique_id=638770734]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.53, 0.17, 0.33, 1)
 theme_override_font_sizes/font_size = 11
 text = "Créditos"
 horizontal_alignment = 1
 
-[node name="CreditsScroll" type="ScrollContainer" parent="CreditsPanel/Contents"]
+[node name="CreditsScroll" type="ScrollContainer" parent="CreditsPanel/Contents" unique_id=64825065]
 custom_minimum_size = Vector2(260, 104)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="CreditText" type="RichTextLabel" parent="CreditsPanel/Contents/CreditsScroll"]
+[node name="CreditText" type="RichTextLabel" parent="CreditsPanel/Contents/CreditsScroll" unique_id=638953357]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/default_color = Color(0.53, 0.17, 0.33, 1)
 theme_override_font_sizes/normal_font_size = 7
-fit_content = true
-text = "Visual Novel Audio Pack\nCompositor e sound designer: Tim Reichert\n\nFaixas: Doll Dance, Evans Full,\nSplatters, Death, Letting Go Main,\nLurking, In Legends e I'll be Here (Full).\n\nI'll be Here — vocal e letra: Eliana Z.\n\nMúsicas: CC BY-NC 4.0.\nUso não comercial; atribuição obrigatória."
+text = "Visual Novel Audio Pack
+Compositor e sound designer: Tim Reichert
 
-[node name="BackButton" type="Button" parent="CreditsPanel/Contents"]
+Faixas: Doll Dance, Evans Full,
+Splatters, Death, Letting Go Main,
+Lurking, In Legends e I'll be Here (Full).
+
+I'll be Here — vocal e letra: Eliana Z.
+
+Músicas: CC BY-NC 4.0.
+Uso não comercial; atribuição obrigatória."
+fit_content = true
+
+[node name="BackButton" type="Button" parent="CreditsPanel/Contents" unique_id=1153001893]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.53, 0.17, 0.33, 1)
@@ -325,10 +335,188 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_options_button_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_options_button_focus")
 text = "Voltar"
 
-[node name="TransitionFade" type="ColorRect" parent="."]
+[node name="SaveSlotsPanel" type="PanelContainer" parent="." unique_id=843515865]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -111.3
+offset_top = -65.1
+offset_right = 206.70001
+offset_bottom = 120.899994
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.7, 0.7)
+theme_override_styles/panel = SubResource("StyleBoxFlat_options_panel")
+
+[node name="Contents" type="VBoxContainer" parent="SaveSlotsPanel" unique_id=1846310973]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="SaveSlotsPanel/Contents" unique_id=1006425326]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_font_sizes/font_size = 11
+text = "Selecionar save"
+horizontal_alignment = 1
+
+[node name="Slots" type="HBoxContainer" parent="SaveSlotsPanel/Contents" unique_id=910663124]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 5
+
+[node name="Slot1" type="PanelContainer" parent="SaveSlotsPanel/Contents/Slots" unique_id=465981926]
+custom_minimum_size = Vector2(76, 88)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_options_panel")
+
+[node name="SlotControl" type="Control" parent="SaveSlotsPanel/Contents/Slots/Slot1" unique_id=1815227856]
+custom_minimum_size = Vector2(76, 88)
+layout_mode = 2
+
+[node name="SlotButton" type="Button" parent="SaveSlotsPanel/Contents/Slots/Slot1/SlotControl" unique_id=1213964962]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_colors/font_hover_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_options_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_options_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_options_button_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_options_button_focus")
+text = "+"
+
+[node name="DeleteButton" type="Button" parent="SaveSlotsPanel/Contents/Slots/Slot1/SlotControl" unique_id=104642198]
+visible = false
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -18.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_options_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_options_button_hover")
+text = "X"
+
+[node name="Slot2" type="PanelContainer" parent="SaveSlotsPanel/Contents/Slots" unique_id=712021142]
+custom_minimum_size = Vector2(76, 88)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_options_panel")
+
+[node name="SlotControl" type="Control" parent="SaveSlotsPanel/Contents/Slots/Slot2" unique_id=1986631444]
+custom_minimum_size = Vector2(76, 88)
+layout_mode = 2
+
+[node name="SlotButton" type="Button" parent="SaveSlotsPanel/Contents/Slots/Slot2/SlotControl" unique_id=2134691613]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_colors/font_hover_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_options_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_options_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_options_button_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_options_button_focus")
+text = "+"
+
+[node name="DeleteButton" type="Button" parent="SaveSlotsPanel/Contents/Slots/Slot2/SlotControl" unique_id=132741019]
+visible = false
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -18.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_options_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_options_button_hover")
+text = "X"
+
+[node name="Slot3" type="PanelContainer" parent="SaveSlotsPanel/Contents/Slots" unique_id=814319777]
+custom_minimum_size = Vector2(76, 88)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_options_panel")
+
+[node name="SlotControl" type="Control" parent="SaveSlotsPanel/Contents/Slots/Slot3" unique_id=577161962]
+custom_minimum_size = Vector2(76, 88)
+layout_mode = 2
+
+[node name="SlotButton" type="Button" parent="SaveSlotsPanel/Contents/Slots/Slot3/SlotControl" unique_id=530905035]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_colors/font_hover_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_options_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_options_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_options_button_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_options_button_focus")
+text = "+"
+
+[node name="DeleteButton" type="Button" parent="SaveSlotsPanel/Contents/Slots/Slot3/SlotControl" unique_id=69552019]
+visible = false
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -18.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_options_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_options_button_hover")
+text = "X"
+
+[node name="Status" type="Label" parent="SaveSlotsPanel/Contents" unique_id=1607862461]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_font_sizes/font_size = 7
+text = "Selecione um slot."
+horizontal_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="SaveSlotsPanel/Contents" unique_id=713592500]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="BackButton" type="Button" parent="SaveSlotsPanel/Contents/Actions" unique_id=681937917]
+custom_minimum_size = Vector2(52, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_colors/font_pressed_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_colors/font_hover_color = Color(0.53, 0.17, 0.33, 1)
+theme_override_font_sizes/font_size = 7
+theme_override_styles/normal = SubResource("StyleBoxFlat_options_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_options_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_options_button_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_options_button_focus")
+text = "Voltar"
+
+[node name="TransitionFade" type="ColorRect" parent="." unique_id=1209309495]
 visible = false
 z_index = 100
-anchors_preset = 15
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2

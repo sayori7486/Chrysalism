@@ -26,7 +26,13 @@ dotnet build "Mundo de Penny.csproj"
 | Interagir | E |
 | Atacar | J |
 | Dash | Shift |
-| Voltar/fechar uma tela | Esc |
+| Pausar/voltar | Esc |
+
+Ao escolher **Jogar**, os slots vazios aparecem como **+**: selecione um para criar um save e iniciar uma partida. Selecione um slot ocupado para continuar; use o **X** no canto superior direito do slot para apagá-lo. O progresso é salvo automaticamente ao entrar em outra cena; continuar reabre essa cena desde o início.
+
+Durante o jogo, **Esc** abre ou fecha a pausa. O menu de pausa oferece **Opções**, **Menu principal** e **Sair**. Em **Opções**, ajuste volume e tela cheia. No menu principal, **Esc** fecha as telas de opções/créditos.
+
+Em builds de depuração, **F3** abre as ferramentas de desenvolvedor: invencibilidade, stamina infinita, restauração de vida/stamina, spawn de slimes, chefe e itens de teste, reinício por onda, troca de cena, teleporte por coordenadas e controles de diálogo/cutscene. As trocas de cena feitas pelo painel não atualizam o checkpoint do save.
 
 O menu principal oferece **Jogar**, **Opções** e **Sair**. Em **Opções**, é possível ajustar o volume, alternar tela cheia e abrir **Créditos**.
 
@@ -34,7 +40,7 @@ O menu principal oferece **Jogar**, **Opções** e **Sair**. Em **Opções**, é
 
 - Prólogo, diálogos e cenas de exploração.
 - Combate com projéteis, dash, slimes e itens colecionáveis.
-- Ondas de inimigos em `outside` e `outside_dark`; a área escura inclui estrelas e um chefe.
+- Ondas de inimigos em `outside` e `outside_dark`, com 8 itens distribuídos em 3 ondas por fase; a área escura inclui estrelas e um chefe.
 - Encontro com Emmi após o chefe e transição para a cena final.
 
 ## Música

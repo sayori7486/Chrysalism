@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://ceofmx2sf525r" path="res://Scripts/PennyRoomTutorial.cs" id="11_tutorial"]
 [ext_resource type="PackedScene" uid="uid://cytdhaunukmrv" path="res://Scenes/dialogue_ui.tscn" id="12_dialogue"]
 [ext_resource type="Texture2D" uid="uid://mmmjvxl2x47y" path="res://Sprites/Penny/Portrait.png" id="13_portrait"]
-[ext_resource type="Script" path="res://Scripts/ControlsTutorial.cs" id="14_controls_tutorial"]
+[ext_resource type="Script" uid="uid://dd5c68h7xeycs" path="res://Scripts/ControlsTutorial.cs" id="14_controls_tutorial"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mkerq"]
 size = Vector2(22.5, 200)
@@ -26,52 +26,63 @@ size = Vector2(20, 217)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s0fxj"]
 size = Vector2(363.5, 35.5)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_mosfh"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_k2vqh"]
 resource_local_to_scene = true
 atlas = ExtResource("7_items")
 region = Rect2(99.49285, 66.018326, 23.575531, 28.705978)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_k2vqh"]
-resource_local_to_scene = true
-atlas = ExtResource("7_items")
-region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_2w6e4"]
 resource_local_to_scene = true
 atlas = ExtResource("7_items")
-region = Rect2(68.54894, 33.302006, 21.910484, 29.710312)
+region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_o28pm"]
 resource_local_to_scene = true
 atlas = ExtResource("7_items")
-region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
+region = Rect2(68.54894, 33.302006, 21.910484, 29.710312)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jk7mt"]
 resource_local_to_scene = true
 atlas = ExtResource("7_items")
-region = Rect2(68.50539, 63.878204, 22.600601, 30.786118)
+region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_y5x7m"]
 resource_local_to_scene = true
 atlas = ExtResource("7_items")
-region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
+region = Rect2(68.50539, 63.878204, 22.600601, 30.786118)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7wex4"]
 resource_local_to_scene = true
 atlas = ExtResource("7_items")
-region = Rect2(36.260124, 65.02454, 22.162163, 29.755821)
+region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_t63xj"]
 resource_local_to_scene = true
 atlas = ExtResource("7_items")
-region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
+region = Rect2(36.260124, 65.02454, 22.162163, 29.755821)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_e4pnx"]
 resource_local_to_scene = true
 atlas = ExtResource("7_items")
-region = Rect2(100.79552, 33.4917, 21.146797, 29.203178)
+region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8jf6h"]
+resource_local_to_scene = true
+atlas = ExtResource("7_items")
+region = Rect2(36.260124, 65.02454, 23.711723, 15.650085)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_k2vqh"]
+size = Vector2(16, 13)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2w6e4"]
+radius = 25.019993
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qqpt3"]
+resource_local_to_scene = true
+atlas = ExtResource("7_items")
+region = Rect2(100.79552, 33.4917, 21.146797, 29.203178)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l8gbb"]
 resource_local_to_scene = true
 atlas = ExtResource("7_items")
 region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
@@ -141,50 +152,66 @@ script = ExtResource("2_m215i")
 script = ExtResource("8_cutscene_transition")
 
 [node name="SceneFadeIn" parent="." unique_id=485883261 instance=ExtResource("9_fade_in")]
+visible = false
 
 [node name="InventoryHUD" type="CanvasLayer" parent="." unique_id=599319149]
 script = ExtResource("6_inventory_hud")
-ObjectiveText = "Colete os ursos de pelúcia"
+ObjectiveText = "Colete os ursos de pelúcia."
 
 [node name="Actors" type="Node2D" parent="." unique_id=690153617]
 y_sort_enabled = true
 
 [node name="Collectible" parent="Actors" unique_id=935793702 instance=ExtResource("4_2c7ix")]
 position = Vector2(306, 72)
-ItemTexture = SubResource("AtlasTexture_mosfh")
+ItemTexture = SubResource("AtlasTexture_k2vqh")
 TutorialText = "Os itens verdes aumentam sua vida máxima em um coração e recuperam toda a sua vida."
-SlowdownTexture = SubResource("AtlasTexture_k2vqh")
+SlowdownTexture = SubResource("AtlasTexture_2w6e4")
 
 [node name="Collectible2" parent="Actors" unique_id=1267453198 instance=ExtResource("4_2c7ix")]
 position = Vector2(157, 206)
-ItemTexture = SubResource("AtlasTexture_2w6e4")
+ItemTexture = SubResource("AtlasTexture_o28pm")
 TutorialText = "Os itens amarelos aumentam sua velocidade por 10 segundos."
-SlowdownTexture = SubResource("AtlasTexture_o28pm")
+SlowdownTexture = SubResource("AtlasTexture_jk7mt")
 
 [node name="Collectible3" parent="Actors" unique_id=466737233 instance=ExtResource("4_2c7ix")]
 position = Vector2(35, 62)
-ItemTexture = SubResource("AtlasTexture_jk7mt")
+ItemTexture = SubResource("AtlasTexture_y5x7m")
 TutorialText = "Os itens vermelhos aumentam o dano dos seus ataques por 10 segundos."
-SlowdownTexture = SubResource("AtlasTexture_y5x7m")
+SlowdownTexture = SubResource("AtlasTexture_7wex4")
 
 [node name="Collectible4" parent="Actors" unique_id=838648905 instance=ExtResource("4_2c7ix")]
 position = Vector2(240, 131)
-ItemTexture = SubResource("AtlasTexture_7wex4")
+ItemTexture = SubResource("AtlasTexture_t63xj")
 TutorialText = "O itens roxos reduzem sua velocidade por 10 segundos."
-SlowdownTexture = SubResource("AtlasTexture_t63xj")
+SlowdownTexture = SubResource("AtlasTexture_e4pnx")
+
+[node name="Sprite2D" parent="Actors/Collectible4" index="0" unique_id=1593577144]
+texture = SubResource("AtlasTexture_t63xj")
+
+[node name="Sprite2D2" type="Sprite2D" parent="Actors/Collectible4" unique_id=276862799]
+z_index = 1
+z_as_relative = false
+position = Vector2(1, -7)
+texture = SubResource("AtlasTexture_8jf6h")
+
+[node name="CollisionShape2D" parent="Actors/Collectible4" index="2" unique_id=1149369530]
+position = Vector2(0, 7.5)
+shape = SubResource("RectangleShape2D_k2vqh")
+
+[node name="CollisionShape2D" parent="Actors/Collectible4/PickupArea" parent_id_path=PackedInt32Array(838648905, 545561786) index="0" unique_id=237165990]
+position = Vector2(0, 8)
+shape = SubResource("CircleShape2D_2w6e4")
 
 [node name="Collectible5" parent="Actors" unique_id=1842697759 instance=ExtResource("4_2c7ix")]
 position = Vector2(19, 138)
-ItemTexture = SubResource("AtlasTexture_e4pnx")
-TutorialText = "O itens arco-íris concedem um coração temporário e deixa Penny colorida por 10 segundos."
-SlowdownTexture = SubResource("AtlasTexture_qqpt3")
+ItemTexture = SubResource("AtlasTexture_qqpt3")
+TutorialText = "Os itens arco-íris concedem um coração temporário e deixa Penny colorida por 10 segundos."
+SlowdownTexture = SubResource("AtlasTexture_l8gbb")
 
 [node name="Player" parent="Actors" unique_id=310777521 instance=ExtResource("3_sf61d")]
 position = Vector2(160, 132)
-FollowPlayer = false
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=180166728]
-enabled = true
 position = Vector2(160, 128)
 zoom = Vector2(0.703125, 0.703125)
 limit_left = 0
@@ -205,7 +232,9 @@ CharactersPerSecond = 12.0
 [node name="PennyRoomTutorial" type="Node" parent="." unique_id=1061170677]
 script = ExtResource("11_tutorial")
 
-[node name="ControlsTutorial" type="Node" parent="."]
+[node name="ControlsTutorial" type="Node" parent="." unique_id=961475517]
 script = ExtResource("14_controls_tutorial")
 Hints = Array[String](["WASD/Setas - Andar", "Tab - Objetivos", "E - Interagir", "Shift - Dash", "Espaço/Enter - Avançar diálogo"])
 TriggerActions = Array[String](["move", "objectives", "interact", "dash", "dialogue"])
+
+[editable path="Actors/Collectible4"]

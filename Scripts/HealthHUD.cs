@@ -7,14 +7,20 @@ public partial class HealthHUD : CanvasLayer
 
 	private AnimatedSprite2D _animatedHealth = null!;
 	private AnimatedSprite2D _lifeStage = null!;
+	private Sprite2D _staminaSprite = null!;
+	private Sprite2D _staminaNoColorSprite = null!;
 
 	public override void _Ready()
 	{
 		_animatedHealth = GetNode<AnimatedSprite2D>("AnimatedHealth");
 		_lifeStage = GetNode<AnimatedSprite2D>("LifeStage");
+		_staminaSprite = GetNode<Sprite2D>("Sprite2D");
+		_staminaNoColorSprite = GetNode<Sprite2D>("Sprite2D2 no color");
 
 		_animatedHealth.TextureFilter = CanvasItem.TextureFilterEnum.Nearest;
 		_lifeStage.TextureFilter = CanvasItem.TextureFilterEnum.Nearest;
+		_staminaSprite.TextureFilter = CanvasItem.TextureFilterEnum.Nearest;
+		_staminaNoColorSprite.TextureFilter = CanvasItem.TextureFilterEnum.Nearest;
 		_lifeStage.Play("full");
 
 		if (_animatedHealth.SpriteFrames == null
@@ -60,6 +66,10 @@ public partial class HealthHUD : CanvasLayer
 		{
 			_animatedHealth.Play(animation);
 		}
+
+		bool isZero = animation == "zero";
+		_staminaSprite.Visible = !isZero;
+		_staminaNoColorSprite.Visible = isZero;
 	}
 
 	private void UpdateHealthStage(int currentHealth, int maxHealth)

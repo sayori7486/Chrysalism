@@ -2,15 +2,15 @@
 
 [ext_resource type="Script" uid="uid://bansvm1qrrsjg" path="res://Scripts/DialogueController.cs" id="1_dialogue"]
 [ext_resource type="Texture2D" uid="uid://mmmjvxl2x47y" path="res://Sprites/Penny/Portrait.png" id="2_portrait"]
-[ext_resource type="FontFile" uid="uid://ckblq8njddqik" path="res://Fonts/GothicPixels.ttf" id="3_speaker_font"]
+[ext_resource type="FontFile" uid="uid://54j0gfvc53h7" path="res://Fonts/the-lowly-scribe.ttf" id="3_speaker_font"]
 [ext_resource type="FontFile" uid="uid://ds76v10imqtlv" path="res://Fonts/pf_tempesta_seven.ttf" id="4_text_font"]
 [ext_resource type="Texture2D" uid="uid://cha1fvnph3x4o" path="res://Sprites/Etc/dialogue-box.png" id="5_box"]
 
 [node name="DialogueUI" type="CanvasLayer" unique_id=1126982929]
 layer = 5
 script = ExtResource("1_dialogue")
-PortraitPosition = Vector2(6, 8)
-PortraitScale = Vector2(1, 1)
+SpeakerFontSize = 6
+TextFontSize = 4
 
 [node name="DialoguePanel" type="Control" parent="." unique_id=1626144439]
 layout_mode = 3

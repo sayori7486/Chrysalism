@@ -1,0 +1,152 @@
+[gd_scene format=3 uid="uid://b4fmbj0so6pb6"]
+
+[ext_resource type="Script" uid="uid://cieh870ejgy43" path="res://Scripts/PauseMenu.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://chmep3mo1rj87" path="res://Sprites/Etc/PAUSE MENU.png" id="2_pause"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_button"]
+bg_color = Color(0.35, 0.11, 0.65, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73, 0.47, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_button_hover"]
+bg_color = Color(0.48, 0.2, 0.79, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.67, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_options"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.25, 0.07, 0.52, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73, 0.47, 1, 1)
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=1257852700]
+layer = 20
+script = ExtResource("1_script")
+
+[node name="Background" type="Sprite2D" parent="." unique_id=1553354867]
+position = Vector2(160, 90)
+scale = Vector2(0.50555557, 0.50555557)
+texture = ExtResource("2_pause")
+
+[node name="PauseButtons" type="VBoxContainer" parent="." unique_id=541735158]
+offset_left = 91.0
+offset_top = 85.0
+offset_right = 229.0
+offset_bottom = 133.0
+theme_override_constants/separation = 2
+
+[node name="OptionsButton" type="Button" parent="PauseButtons" unique_id=992276589]
+custom_minimum_size = Vector2(138, 14)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.91, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 7
+theme_override_styles/normal = SubResource("StyleBoxFlat_pause_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
+text = "Opções"
+
+[node name="MainMenuButton" type="Button" parent="PauseButtons" unique_id=1456955747]
+custom_minimum_size = Vector2(138, 14)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.91, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 7
+theme_override_styles/normal = SubResource("StyleBoxFlat_pause_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
+text = "Menu principal"
+
+[node name="QuitButton" type="Button" parent="PauseButtons" unique_id=948471683]
+custom_minimum_size = Vector2(138, 14)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.91, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 7
+theme_override_styles/normal = SubResource("StyleBoxFlat_pause_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
+text = "Sair"
+
+[node name="OptionsPanel" type="PanelContainer" parent="." unique_id=604451327]
+visible = false
+offset_left = 46.0
+offset_top = 34.0
+offset_right = 270.0
+offset_bottom = 148.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pause_options")
+
+[node name="Contents" type="VBoxContainer" parent="OptionsPanel" unique_id=1674773156]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="OptionsPanel/Contents" unique_id=14322079]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "Opções"
+horizontal_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="OptionsPanel/Contents" unique_id=198395932]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="VolumeLabel" type="Label" parent="OptionsPanel/Contents/VolumeRow" unique_id=130367028]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "Volume"
+
+[node name="MasterVolume" type="HSlider" parent="OptionsPanel/Contents/VolumeRow" unique_id=1618567473]
+custom_minimum_size = Vector2(90, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/slider = SubResource("StyleBoxFlat_pause_button_hover")
+value = 100.0
+
+[node name="VolumeValue" type="Label" parent="OptionsPanel/Contents/VolumeRow" unique_id=684994944]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "100%"
+horizontal_alignment = 2
+
+[node name="FullscreenToggle" type="CheckButton" parent="OptionsPanel/Contents" unique_id=1626147357]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.78, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "Tela cheia"
+
+[node name="BackButton" type="Button" parent="OptionsPanel/Contents" unique_id=541294510]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.91, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_pause_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
+text = "Voltar"

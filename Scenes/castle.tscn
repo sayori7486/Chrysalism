@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://cnujcxbq7wvnp" path="res://Scripts/CollectibleTracker.cs" id="10_collectible_tracker"]
 [ext_resource type="Script" uid="uid://bjs1n2wx0xi37" path="res://Scripts/InventoryHUD.cs" id="11_inventory_hud"]
 [ext_resource type="PackedScene" uid="uid://cytdhaunukmrv" path="res://Scenes/dialogue_ui.tscn" id="12_dialogue_ui"]
-[ext_resource type="Resource" path="res://Scenes/castle_sayori_dialogue.tres" id="13_sayori_dialogue"]
+[ext_resource type="Resource" uid="uid://ciijxvs8tynph" path="res://Scenes/castle_sayori_dialogue.tres" id="13_sayori_dialogue"]
 [ext_resource type="Texture2D" uid="uid://mmmjvxl2x47y" path="res://Sprites/Penny/Portrait.png" id="14_player_portrait"]
 [ext_resource type="PackedScene" uid="uid://d315th12135vw" path="res://Scenes/cat_sayori.tscn" id="15_cat_sayori"]
 
@@ -71,8 +71,6 @@ AutoStartOnReady = false
 PlayerPortrait = ExtResource("14_player_portrait")
 PortraitPosition = Vector2(6, -10)
 PortraitScale = Vector2(0.01, 0.01)
-SpeakerFontSize = 5
-TextFontSize = 4
 CharactersPerSecond = 12.0
 
 [node name="Actors" type="Node2D" parent="." unique_id=340746151]

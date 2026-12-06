@@ -54,7 +54,7 @@ metadata/_custom_type_script = "uid://bap6dlhby013p"
 [sub_resource type="Resource" id="Line_6"]
 script = ExtResource("2_line")
 Speaker = "Mr. Pickles"
-Text = "Reúna as estrelas espalhadas pelo reino. Com algumas delas conseguimos repara-lo."
+Text = "Reúna as estrelas espalhadas pelo reino. Com algumas delas conseguimos repará-lo."
 Portrait = ExtResource("2_j8yda")
 UseCustomPortraitPosition = true
 PortraitPosition = Vector2(-5, -30)

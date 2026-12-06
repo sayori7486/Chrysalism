@@ -123,6 +123,19 @@ public partial class DialogueController : CanvasLayer
 		return true;
 	}
 
+	public void DebugSkipDialogue()
+	{
+		if (!OS.IsDebugBuild())
+		{
+			return;
+		}
+
+		if (_isOpen)
+		{
+			CloseDialogue();
+		}
+	}
+
 	private async void StartDialogueAfterFade(SceneFadeIn fadeIn)
 	{
 		await ToSignal(fadeIn, SceneFadeIn.SignalName.FadeInCompleted);

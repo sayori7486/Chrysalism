@@ -65,11 +65,9 @@ EmmiScene = ExtResource("15_emmi")
 EnhancedSlimeCountPerWave = 1
 EnhancedSlimeScale = 1.35
 SpawnFinalWaveBoss = true
-FinalBossHealth = 20
 FinalBossScale = 2.3
 FinalBossMoveSpeed = 22.0
 FinalBossWanderSpeed = 10.0
-FinalBossAttackCooldownSeconds = 1.2
 
 [node name="SceneFadeIn" parent="." unique_id=910264121 instance=ExtResource("4_fade_in")]
 
@@ -395,6 +393,4 @@ polygon = PackedVector2Array(-113, -175, -106, -173, -101, -173, -97, -175, -97,
 Dialogue = ExtResource("17_emmi_dialogue")
 AutoStartOnReady = false
 PlayerPortrait = ExtResource("19_m2ri6")
-SpeakerFontSize = 5
-TextFontSize = 4
 CharactersPerSecond = 12.0

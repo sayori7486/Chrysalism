@@ -18,6 +18,9 @@ config/icon="res://icone.png"
 [autoload]
 
 MusicManager="*res://Scripts/MusicManager.cs"
+PauseMenu="*res://Scenes/pause_menu.tscn"
+SaveManager="*res://Scripts/SaveManager.cs"
+DevTools="*res://Scripts/DevTools.cs"
 
 [display]
 

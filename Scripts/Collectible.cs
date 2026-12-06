@@ -48,6 +48,8 @@ public partial class Collectible : StaticBody2D
 	[Export]
 	public AtlasTexture SlowdownTexture { get; set; } = null!;
 
+	public bool CountsTowardObjective { get; set; } = true;
+
 	[Export(PropertyHint.Range, "1,60,1")]
 	public float EffectDurationSeconds { get; set; } = 10.0f;
 
@@ -101,7 +103,11 @@ public partial class Collectible : StaticBody2D
 			return;
 		}
 
-		_tracker.Register(this);
+		if (CountsTowardObjective)
+		{
+			_tracker.Register(this);
+		}
+
 		_pickupArea.BodyEntered += OnBodyEntered;
 		_pickupArea.BodyExited += OnBodyExited;
 	}
@@ -110,7 +116,20 @@ public partial class Collectible : StaticBody2D
 	{
 		if (_playerInRange && Input.IsActionJustPressed("interact"))
 		{
-			_tracker.Collect(this);
+			if (CountsTowardObjective)
+			{
+				_tracker.Collect(this);
+			}
+			else if (GetTree().GetFirstNodeInGroup("player") is Player player)
+			{
+				player.ApplyCollectibleEffect(Effect, EffectDurationSeconds);
+			}
+			else
+			{
+				GD.PushError("Player was not found while collecting a test item.");
+				return;
+			}
+
 			QueueFree();
 		}
 	}

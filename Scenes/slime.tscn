@@ -467,13 +467,13 @@ animations = [{
 [node name="Slime" type="CharacterBody2D" unique_id=413196780]
 script = ExtResource("6_slime_enemy")
 MoveSpeed = 50.0
-AttackRange = 30.0
+MaxHealth = 3
+AttackHitFrame = 7
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1402955447]
 sprite_frames = SubResource("SpriteFrames_mkerq")
-speed_scale = 1.5
 animation = &"attack_down"
-frame = 8
+speed_scale = 1.5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1374131725]
 shape = SubResource("CircleShape2D_mkerq")

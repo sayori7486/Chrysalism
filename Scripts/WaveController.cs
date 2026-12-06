@@ -19,8 +19,10 @@ public partial class WaveController : Node2D
 	private const float SpawnRetryDelay = 0.5f;
 	private const int SpawnAttemptsPerEntity = 100;
 	private static readonly int[] SlimesPerWave = [3, 5, 7];
+	private static readonly int[] ItemsPerWave = [3, 3, 2];
 	private static readonly Vector2 CastleDoorPosition = new(0.0f, -300.0f);
 	private static readonly Vector2 CastleExitPosition = new(0.0f, 403.0f);
+	private static int _debugRequestedWave;
 
 	[Export]
 	public PackedScene SlimeScene { get; set; } = null!;
@@ -106,6 +108,7 @@ public partial class WaveController : Node2D
 	private CircleShape2D _spawnProbeShape = null!;
 	private readonly RandomNumberGenerator _random = new();
 	private readonly List<Collectible.EffectType> _effectBag = new();
+	private readonly List<Sprite2D> _treeCanopies = new();
 	private int _remainingSlimes;
 	private int _remainingItems;
 	private int _waveNumber;
@@ -125,6 +128,8 @@ public partial class WaveController : Node2D
 	private bool _sayoriDialogueCompleted;
 	private Node2D _emmi = null!;
 	private bool _emmiDialogueStarted;
+
+	public int CurrentWave => Mathf.Max(1, _waveNumber);
 
 	public override void _Ready()
 	{
@@ -188,15 +193,24 @@ public partial class WaveController : Node2D
 		_collectibleTracker = GetNode<CollectibleTracker>("CollectibleTracker");
 		_collectibleTracker.CollectibleCollected += OnCollectibleCollected;
 		int totalCollectibles = 0;
-		foreach (int waveSize in SlimesPerWave)
+		foreach (int itemCount in ItemsPerWave)
 		{
-			totalCollectibles += waveSize;
+			totalCollectibles += itemCount;
 		}
 
 		_collectibleTracker.SetExpectedTotal(totalCollectibles);
 		_inventoryHud = GetTree().GetFirstNodeInGroup("inventory_hud") as InventoryHUD;
 		_player = GetTree().GetFirstNodeInGroup("player") as Player;
 		_actors = GetNode<Node2D>("Actors");
+		foreach (Node actor in _actors.GetChildren())
+		{
+			Sprite2D canopy = actor.GetNodeOrNull<Sprite2D>("LeavesOverlay")!;
+			if (canopy != null)
+			{
+				_treeCanopies.Add(canopy);
+			}
+		}
+
 		if (InteractWithSayoriAfterWaves)
 		{
 			_sayoriCat = GetNodeOrNull<CatFollower>("Actors/cat_sayori")!;
@@ -260,7 +274,104 @@ public partial class WaveController : Node2D
 				.PlayTrackWithFadeIn(OutsideMusicPath, MusicFadeDuration);
 		}
 
+		if (_debugRequestedWave > 0)
+		{
+			_waveNumber = _debugRequestedWave - 1;
+			_debugRequestedWave = 0;
+		}
+
 		_waveStartPending = true;
+	}
+
+	public void DebugRestartAtWave(int waveNumber)
+	{
+		if (!OS.IsDebugBuild())
+		{
+			return;
+		}
+
+		if (waveNumber < 1 || waveNumber > SlimesPerWave.Length)
+		{
+			GD.PushError($"Invalid debug wave number: {waveNumber}.");
+			return;
+		}
+
+		string scenePath = GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
+		if (string.IsNullOrWhiteSpace(scenePath))
+		{
+			GD.PushError("Could not determine the current scene for a debug wave restart.");
+			return;
+		}
+
+		_debugRequestedWave = waveNumber;
+		if (!GetNode<SaveManager>("/root/SaveManager").DebugChangeScene(scenePath))
+		{
+			_debugRequestedWave = 0;
+		}
+	}
+
+	public void DebugSpawnSlime()
+	{
+		if (!TryGetDebugSpawnPosition(out Vector2 position))
+		{
+			return;
+		}
+
+		SlimeEnemy slime = SlimeScene.Instantiate<SlimeEnemy>();
+		slime.Position = position;
+		_actors.AddChild(slime);
+	}
+
+	public void DebugSpawnBoss()
+	{
+		if (!TryGetDebugSpawnPosition(out Vector2 position))
+		{
+			return;
+		}
+
+		SlimeEnemy slime = SlimeScene.Instantiate<SlimeEnemy>();
+		slime.Position = position;
+		slime.MaxHealth = FinalBossHealth;
+		slime.MoveSpeed = FinalBossMoveSpeed;
+		slime.WanderSpeed = FinalBossWanderSpeed;
+		slime.AttackCooldownSeconds = FinalBossAttackCooldownSeconds;
+		slime.Scale = Vector2.One * FinalBossScale;
+		_actors.AddChild(slime);
+	}
+
+	public void DebugSpawnCollectible(Collectible.EffectType effect)
+	{
+		if (!TryGetDebugSpawnPosition(out Vector2 position))
+		{
+			return;
+		}
+
+		if ((int)effect < (int)Collectible.EffectType.DamageBoost
+			|| (int)effect > (int)Collectible.EffectType.Rainbow)
+		{
+			GD.PushError($"Invalid debug collectible effect: {effect}.");
+			return;
+		}
+
+		SpawnCollectible(position, effect, countsTowardObjective: false);
+	}
+
+	private bool TryGetDebugSpawnPosition(out Vector2 position)
+	{
+		position = Vector2.Zero;
+		if (!OS.IsDebugBuild())
+		{
+			return false;
+		}
+
+		if (_player == null || _actors == null)
+		{
+			GD.PushError("Debug spawning requires a ready player and Actors node.");
+			return false;
+		}
+
+		position = _actors.ToLocal(_player.GlobalPosition + new Vector2(48.0f, 0.0f));
+		return true;
 	}
 
 	public override void _Process(double delta)
@@ -420,13 +531,18 @@ public partial class WaveController : Node2D
 			return;
 		}
 
-		int entityCount = SlimesPerWave[_waveNumber];
+		int slimeCount = SlimesPerWave[_waveNumber];
+		int itemCount = ItemsPerWave[_waveNumber];
 		int nextWaveNumber = _waveNumber + 1;
 		bool finalBossWave = SpawnFinalWaveBoss
 			&& nextWaveNumber == SlimesPerWave.Length;
-		int regularSlimeCount = entityCount - (finalBossWave ? 1 : 0);
-		int spawnPositionCount = regularSlimeCount + entityCount;
-		if (!TryGetSpawnPositions(spawnPositionCount, out List<Vector2> positions))
+		int regularSlimeCount = slimeCount - (finalBossWave ? 1 : 0);
+		int spawnPositionCount = regularSlimeCount + itemCount;
+		if (!TryGetSpawnPositions(
+			spawnPositionCount,
+			out List<Vector2> positions,
+			regularSlimeCount
+		))
 		{
 			if (!_spawnFailureReported)
 			{
@@ -442,7 +558,7 @@ public partial class WaveController : Node2D
 		_spawnFailureReported = false;
 		_waveNumber = nextWaveNumber;
 		_remainingSlimes = regularSlimeCount;
-		_remainingItems = entityCount;
+		_remainingItems = itemCount;
 		_finalBossWaitingForWaveClear = finalBossWave;
 		_finalBossSpawnPending = false;
 		_rainbowSpawnedThisWave = false;
@@ -452,15 +568,18 @@ public partial class WaveController : Node2D
 			: $"Onda {_waveNumber}/3: derrote os slimes e colete {WaveCollectibleLabel}.";
 		_inventoryHud?.SetObjectiveText(objectiveText, showOverlay: false);
 
-		for (int i = 0; i < entityCount; i++)
+		for (int i = 0; i < regularSlimeCount; i++)
 		{
-			if (i < regularSlimeCount)
-			{
-				SpawnSlime(positions[i], i < EnhancedSlimeCountPerWave);
-			}
+			SpawnSlime(positions[i], i < EnhancedSlimeCountPerWave);
+		}
 
+		for (int i = 0; i < itemCount; i++)
+		{
 			Collectible.EffectType effect = GetNextEffect();
-			SpawnCollectible(positions[regularSlimeCount + i], effect);
+			SpawnCollectible(
+				positions[regularSlimeCount + i],
+				effect
+			);
 		}
 	}
 
@@ -538,7 +657,11 @@ public partial class WaveController : Node2D
 		);
 	}
 
-	private void SpawnCollectible(Vector2 position, Collectible.EffectType effect)
+	private void SpawnCollectible(
+		Vector2 position,
+		Collectible.EffectType effect,
+		bool countsTowardObjective = true
+	)
 	{
 		int textureIndex = (int)effect - (int)Collectible.EffectType.DamageBoost;
 		AtlasTexture itemTexture = CollectibleTexturesByEffect[textureIndex];
@@ -548,13 +671,19 @@ public partial class WaveController : Node2D
 
 		Collectible collectible = CollectibleScene.Instantiate<Collectible>();
 		collectible.Position = position;
+		collectible.ZIndex = 2;
 		collectible.ItemTexture = itemTexture;
 		collectible.SlowdownTexture = slowdownTexture;
 		collectible.Effect = effect;
+		collectible.CountsTowardObjective = countsTowardObjective;
 		_actors.AddChild(collectible);
 	}
 
-	private bool TryGetSpawnPositions(int count, out List<Vector2> positions)
+	private bool TryGetSpawnPositions(
+		int count,
+		out List<Vector2> positions,
+		int firstCollectibleIndex = int.MaxValue
+	)
 	{
 		positions = new List<Vector2>(count);
 		for (int entity = 0; entity < count; entity++)
@@ -570,6 +699,7 @@ public partial class WaveController : Node2D
 				if (!IsInsideSpawnRegions(candidate)
 					|| _player.GlobalPosition.DistanceTo(candidate) < PlayerSpawnClearance
 					|| IsTooCloseToReservedPosition(candidate, positions)
+					|| (entity >= firstCollectibleIndex && IsUnderTreeCanopy(candidate))
 					|| IsSpawnBlocked(candidate))
 				{
 					continue;
@@ -587,6 +717,24 @@ public partial class WaveController : Node2D
 		}
 
 		return true;
+	}
+
+	private bool IsUnderTreeCanopy(Vector2 candidate)
+	{
+		foreach (Sprite2D canopy in _treeCanopies)
+		{
+			Rect2 canopyRect = canopy.GetRect();
+			Transform2D transform = canopy.GlobalTransform;
+			Vector2 topLeft = transform * canopyRect.Position;
+			Vector2 bottomRight = transform * canopyRect.End;
+			Rect2 worldBounds = new(topLeft, bottomRight - topLeft);
+			if (worldBounds.Grow(8.0f).HasPoint(candidate))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private bool IsInsideSpawnRegions(Vector2 candidate)

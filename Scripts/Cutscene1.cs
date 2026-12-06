@@ -4,6 +4,7 @@ public partial class Cutscene1 : Control
 {
 	private VideoStreamPlayer _video = null!;
 	private ColorRect _fade = null!;
+	private bool _transitioning;
 
 	public override void _Ready()
 	{
@@ -30,6 +31,12 @@ public partial class Cutscene1 : Control
 
 	private async void OnVideoFinished()
 	{
+		if (_transitioning)
+		{
+			return;
+		}
+
+		_transitioning = true;
 		Tween fadeOut = CreateTween();
 		fadeOut.TweenProperty(_fade, "color:a", 1.0f, 1.0f)
 			.SetTrans(Tween.TransitionType.Sine)
@@ -42,5 +49,25 @@ public partial class Cutscene1 : Control
 		{
 			GD.PushError($"Could not open outside scene '{outsidePath}': {error}");
 		}
+	}
+
+	public bool DebugSkipToOutside()
+	{
+		if (!OS.IsDebugBuild() || _transitioning)
+		{
+			return false;
+		}
+
+		_transitioning = true;
+		_video.Stop();
+		bool success = GetNode<SaveManager>("/root/SaveManager")
+			.DebugChangeScene("res://Scenes/outside.tscn");
+		if (!success)
+		{
+			_transitioning = false;
+			_video.Play();
+		}
+
+		return success;
 	}
 }
