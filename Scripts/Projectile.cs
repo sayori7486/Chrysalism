@@ -57,14 +57,14 @@ public partial class Projectile : Area2D
 
 	private void OnBodyEntered(Node2D body)
 	{
-		if (body.IsInGroup("player") || body is CatFollower)
+		if (body.IsInGroup("player") || body is CatFollower or Collectible)
 		{
 			return;
 		}
 
 		if (body is SlimeEnemy slime)
 		{
-			slime.TakeDamage(Damage);
+			slime.TakeDamage(Damage, Direction);
 		}
 
 		QueueFree();

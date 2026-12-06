@@ -25,7 +25,7 @@ metadata/_custom_type_script = "uid://bap6dlhby013p"
 [sub_resource type="Resource" id="Resource_805up"]
 script = ExtResource("2_line")
 Speaker = "Penny"
-Text = "Minha mãe sempre diz que o mundo real não é  como queremos..."
+Text = "Minha mãe sempre diz que o mundo real não é como queremos..."
 IsPlayer = true
 metadata/_custom_type_script = "uid://bap6dlhby013p"
 
@@ -46,14 +46,7 @@ metadata/_custom_type_script = "uid://bap6dlhby013p"
 [sub_resource type="Resource" id="Resource_e4mjb"]
 script = ExtResource("2_line")
 Speaker = "Penny"
-Text = "Onde tudo continua perfeito,"
-IsPlayer = true
-metadata/_custom_type_script = "uid://bap6dlhby013p"
-
-[sub_resource type="Resource" id="Resource_iq0x0"]
-script = ExtResource("2_line")
-Speaker = "Penny"
-Text = "exatamente como deve ser."
+Text = "Onde tudo continua perfeito, exatamente como deve ser."
 IsPlayer = true
 metadata/_custom_type_script = "uid://bap6dlhby013p"
 
@@ -66,4 +59,4 @@ metadata/_custom_type_script = "uid://bap6dlhby013p"
 
 [resource]
 script = ExtResource("1_sequence")
-Lines = Array[ExtResource("2_line")]([SubResource("SayoriLine_1"), SubResource("PennyLine_2"), SubResource("Resource_805up"), SubResource("Resource_o76w3"), SubResource("Resource_v7yw1"), SubResource("Resource_e4mjb"), SubResource("Resource_iq0x0"), SubResource("Resource_wh7bh")])
+Lines = Array[ExtResource("2_line")]([SubResource("SayoriLine_1"), SubResource("PennyLine_2"), SubResource("Resource_805up"), SubResource("Resource_o76w3"), SubResource("Resource_v7yw1"), SubResource("Resource_e4mjb"), SubResource("Resource_wh7bh")])

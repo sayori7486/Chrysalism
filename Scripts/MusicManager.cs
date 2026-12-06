@@ -56,7 +56,11 @@ public partial class MusicManager : Node
 		}
 	}
 
-	public async Task PlayTrackWithFadeIn(string path, float duration)
+	public async Task PlayTrackWithFadeIn(
+		string path,
+		float duration,
+		float targetVolumeDb = 0.0f
+	)
 	{
 		if (!LoadTrack(path))
 		{
@@ -66,13 +70,17 @@ public partial class MusicManager : Node
 		_shouldLoop = true;
 		_musicPlayer.VolumeDb = -80.0f;
 		_musicPlayer.Play();
-		await FadeVolumeTo(0.0f, duration);
+		await FadeVolumeTo(targetVolumeDb, duration);
 	}
 
-	public async Task TransitionToTrack(string path, float duration)
+	public async Task TransitionToTrack(
+		string path,
+		float duration,
+		float targetVolumeDb = 0.0f
+	)
 	{
 		await FadeOut(duration);
-		await PlayTrackWithFadeIn(path, duration);
+		await PlayTrackWithFadeIn(path, duration, targetVolumeDb);
 	}
 
 	public async Task FadeOut(float duration)

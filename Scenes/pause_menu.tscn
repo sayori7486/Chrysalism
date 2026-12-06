@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cieh870ejgy43" path="res://Scripts/PauseMenu.cs" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://chmep3mo1rj87" path="res://Sprites/Etc/PAUSE MENU.png" id="2_pause"]
+[ext_resource type="FontFile" uid="uid://ds76v10imqtlv" path="res://Fonts/pf_tempesta_seven.ttf" id="3_1och7"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_button"]
 bg_color = Color(0.35, 0.11, 0.65, 0.96)
@@ -9,11 +10,12 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.73, 0.47, 1, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+border_color = Color(0.6039216, 0.4392157, 0.84705883, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+corner_detail = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_button_hover"]
 bg_color = Color(0.48, 0.2, 0.79, 1)
@@ -22,10 +24,24 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.84, 0.67, 1, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+corner_detail = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_button_focus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.91, 1, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+corner_detail = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_options"]
 content_margin_left = 8.0
@@ -39,6 +55,39 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.73, 0.47, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_volume_track"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.25, 0.07, 0.42, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_volume_fill"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.78, 0.35, 0.6, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_volume_fill_highlight"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 0.58, 0.78, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [node name="PauseMenu" type="CanvasLayer" unique_id=1257852700]
 layer = 20
 script = ExtResource("1_script")
@@ -49,10 +98,11 @@ scale = Vector2(0.50555557, 0.50555557)
 texture = ExtResource("2_pause")
 
 [node name="PauseButtons" type="VBoxContainer" parent="." unique_id=541735158]
-offset_left = 91.0
-offset_top = 85.0
-offset_right = 229.0
+offset_left = 90.0
+offset_top = 87.0
+offset_right = 228.0
 offset_bottom = 133.0
+scale = Vector2(1.01, 0.9)
 theme_override_constants/separation = 2
 
 [node name="OptionsButton" type="Button" parent="PauseButtons" unique_id=992276589]
@@ -60,10 +110,12 @@ custom_minimum_size = Vector2(138, 14)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.91, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_1och7")
 theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_pause_button_focus")
 text = "Opções"
 
 [node name="MainMenuButton" type="Button" parent="PauseButtons" unique_id=1456955747]
@@ -75,6 +127,7 @@ theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_pause_button_focus")
 text = "Menu principal"
 
 [node name="QuitButton" type="Button" parent="PauseButtons" unique_id=948471683]
@@ -86,6 +139,7 @@ theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_pause_button_focus")
 text = "Sair"
 
 [node name="OptionsPanel" type="PanelContainer" parent="." unique_id=604451327]
@@ -122,7 +176,9 @@ text = "Volume"
 custom_minimum_size = Vector2(90, 14)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/slider = SubResource("StyleBoxFlat_pause_button_hover")
+theme_override_styles/slider = SubResource("StyleBoxFlat_volume_track")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_volume_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_volume_fill_highlight")
 value = 100.0
 
 [node name="VolumeValue" type="Label" parent="OptionsPanel/Contents/VolumeRow" unique_id=684994944]
@@ -149,4 +205,5 @@ theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_pause_button_focus")
 text = "Voltar"

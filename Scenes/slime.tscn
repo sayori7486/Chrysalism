@@ -465,8 +465,11 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_mkerq"]
 
 [node name="Slime" type="CharacterBody2D" unique_id=413196780]
+collision_mask = 3
 script = ExtResource("6_slime_enemy")
 MoveSpeed = 50.0
+DetectionRange = 150.0
+LoseRange = 200.0
 MaxHealth = 3
 AttackHitFrame = 7
 

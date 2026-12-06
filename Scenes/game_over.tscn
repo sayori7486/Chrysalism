@@ -1,13 +1,13 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cbq3avpujg5ms"]
 
-[ext_resource type="Script" path="res://Scripts/GameOverScreen.cs" id="1_script"]
-[ext_resource type="VideoStream" path="res://Morte_1080p.ogv" id="2_video"]
+[ext_resource type="Script" uid="uid://bv08pyihw03hd" path="res://Scripts/GameOverScreen.cs" id="1_script"]
+[ext_resource type="VideoStream" uid="uid://bs6hxcxiinvrg" path="res://Morte_1080p.ogv" id="2_video"]
 
-[node name="GameOverScreen" type="CanvasLayer"]
+[node name="GameOverScreen" type="CanvasLayer" unique_id=1119589234]
 layer = 100
 script = ExtResource("1_script")
 
-[node name="Screen" type="Control" parent="."]
+[node name="Screen" type="Control" parent="." unique_id=251361117]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +15,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Video" type="VideoStreamPlayer" parent="Screen"]
+[node name="Video" type="VideoStreamPlayer" parent="Screen" unique_id=435431197]
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 15
@@ -26,17 +26,19 @@ grow_vertical = 2
 stream = ExtResource("2_video")
 expand = true
 
-[node name="PromptBackground" type="ColorRect" parent="Screen"]
+[node name="PromptBackground" type="ColorRect" parent="Screen" unique_id=619023930]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -30.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 color = Color(0.12, 0.04, 0.09, 0.72)
 
-[node name="RestartPrompt" type="Label" parent="Screen"]
+[node name="RestartPrompt" type="Label" parent="Screen" unique_id=1574366636]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -44,15 +46,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -28.0
 offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(1, 0.93, 0.96, 1)
 theme_override_colors/font_outline_color = Color(0.32, 0.1, 0.22, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 8
-text = "Aperte ESPAÇO para tentar novamente"
+text = "Aperte ESPAÇO para tentar novamente."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="FadeOverlay" type="ColorRect" parent="Screen"]
+[node name="FadeOverlay" type="ColorRect" parent="Screen" unique_id=1741314636]
 z_index = 10
 layout_mode = 1
 anchors_preset = 15

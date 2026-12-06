@@ -61,7 +61,7 @@ public partial class Player : CharacterBody2D
 	private float _staminaRecoveryDelayRemaining;
 	private Vector2 _dashDirection;
 	private bool _isRecoveringStamina;
-	private bool _hasPermanentHealthEffect;
+	private float _healthIncreaseTintRemaining;
 	private bool _isAttacking;
 	private bool _projectileSpawned;
 	private bool _debugInfiniteStamina;
@@ -141,7 +141,7 @@ public partial class Player : CharacterBody2D
 
 	public override void _Process(double delta)
 	{
-		if (_activeEffects.Count == 0)
+		if (_activeEffects.Count == 0 && _healthIncreaseTintRemaining <= 0.0f)
 		{
 			return;
 		}
@@ -167,6 +167,15 @@ public partial class Player : CharacterBody2D
 			{
 				_health.RemoveTemporaryMaxHealth();
 			}
+		}
+
+		if (_healthIncreaseTintRemaining > 0.0f)
+		{
+			_healthIncreaseTintRemaining = Mathf.Max(
+				0.0f,
+				_healthIncreaseTintRemaining - (float)delta
+			);
+			effectExpired |= _healthIncreaseTintRemaining <= 0.0f;
 		}
 
 		if (HasEffect(Collectible.EffectType.Rainbow))
@@ -196,9 +205,14 @@ public partial class Player : CharacterBody2D
 					return;
 				}
 
-				ReplaceActiveEffect();
+				if (durationSeconds <= 0.0f || !float.IsFinite(durationSeconds))
+				{
+					GD.PushError($"Collectible effect '{effect}' has an invalid duration.");
+					return;
+				}
+
 				_health.IncreaseMaxHealth();
-				_hasPermanentHealthEffect = true;
+				_healthIncreaseTintRemaining += durationSeconds;
 				UpdateEffectAppearance();
 				return;
 			case Collectible.EffectType.DamageBoost:
@@ -217,7 +231,6 @@ public partial class Player : CharacterBody2D
 					return;
 				}
 
-				ReplaceActiveEffect();
 				ApplyTemporaryEffect(effect, durationSeconds);
 				return;
 			default:
@@ -319,7 +332,7 @@ public partial class Player : CharacterBody2D
 		float speedMultiplier = 1.0f;
 		if (HasEffect(Collectible.EffectType.SpeedBoost))
 		{
-			speedMultiplier *= 1.15f;
+			speedMultiplier *= 1.25f;
 		}
 
 		if (HasEffect(Collectible.EffectType.Slowdown))
@@ -484,10 +497,9 @@ public partial class Player : CharacterBody2D
 			return;
 		}
 
-		Node parent = GetParent();
-		if (parent == null)
+		if (GetParent() is not Node2D parent)
 		{
-			GD.PushError("Player cannot spawn a projectile without a parent node.");
+			GD.PushError("Player cannot spawn a projectile without a Node2D parent.");
 			return;
 		}
 
@@ -513,9 +525,10 @@ public partial class Player : CharacterBody2D
 		}
 
 		projectile.Damage = Mathf.Max(0.1f, BaseProjectileDamage) * damageMultiplier;
-		parent.AddChild(projectile);
-		projectile.GlobalPosition = GlobalPosition + new Vector2(0.0f, -8.0f)
+		Vector2 spawnGlobalPosition = GlobalPosition + new Vector2(0.0f, -8.0f)
 			+ direction * 12.0f;
+		projectile.Position = parent.ToLocal(spawnGlobalPosition);
+		parent.AddChild(projectile);
 	}
 
 	private string GetIdleAnimationName()
@@ -547,24 +560,15 @@ public partial class Player : CharacterBody2D
 		float durationSeconds
 	)
 	{
-		if (effect == Collectible.EffectType.Rainbow)
+		if (effect == Collectible.EffectType.Rainbow && !HasEffect(effect))
 		{
 			_health.AddTemporaryMaxHealth();
 		}
 
-		_activeEffects[effect] = durationSeconds;
-		UpdateEffectAppearance();
-	}
-
-	private void ReplaceActiveEffect()
-	{
-		if (HasEffect(Collectible.EffectType.Rainbow))
-		{
-			_health.RemoveTemporaryMaxHealth();
-		}
-
-		_activeEffects.Clear();
-		_hasPermanentHealthEffect = false;
+		float remainingDuration = _activeEffects.TryGetValue(effect, out float remaining)
+			? remaining
+			: 0.0f;
+		_activeEffects[effect] = remainingDuration + durationSeconds;
 		UpdateEffectAppearance();
 	}
 
@@ -580,6 +584,7 @@ public partial class Player : CharacterBody2D
 			: 1.0f;
 
 		Color tint;
+		float tintStrength = 0.35f;
 		if (HasEffect(Collectible.EffectType.Rainbow))
 		{
 			tint = Color.FromHsv(_rainbowHue, 0.75f, 1.0f);
@@ -590,22 +595,24 @@ public partial class Player : CharacterBody2D
 		}
 		else if (HasEffect(Collectible.EffectType.SpeedBoost))
 		{
-			tint = new Color(1.0f, 0.92f, 0.68f);
+			tint = new Color(1.0f, 0.78f, 0.12f);
+			tintStrength = 0.75f;
 		}
 		else if (HasEffect(Collectible.EffectType.Slowdown))
 		{
 			tint = new Color(0.86f, 0.74f, 1.0f);
 		}
-		else if (_hasPermanentHealthEffect)
+		else if (_healthIncreaseTintRemaining > 0.0f)
 		{
 			tint = new Color(0.72f, 1.0f, 0.72f);
+			tintStrength = 0.55f;
 		}
 		else
 		{
 			tint = Colors.White;
 		}
 
-		Color modulation = _baseSpriteColor.Lerp(tint, 0.35f);
+		Color modulation = _baseSpriteColor.Lerp(tint, tintStrength);
 		modulation.A = _sprite.Modulate.A;
 		_sprite.Modulate = modulation;
 	}

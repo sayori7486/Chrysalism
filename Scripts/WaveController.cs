@@ -10,6 +10,7 @@ public partial class WaveController : Node2D
 	private const string CastleScenePath = "res://Scenes/castle.tscn";
 	private const string OutsideDarkScenePath = "res://Scenes/outside_dark.tscn";
 	private const string FinalScenePath = "res://Scenes/final_scene.tscn";
+	private const float FinalBossMusicVolumeDb = -8.0f;
 	private const float MusicFadeDuration = 1.0f;
 	private const float CastleDoorDistance = 48.0f;
 	private const float CastleExitDistance = 48.0f;
@@ -52,7 +53,7 @@ public partial class WaveController : Node2D
 	public bool TransitionToCastleOnCompletion { get; set; } = true;
 
 	[Export]
-	public string WavesCompleteObjectiveText { get; set; } = "Vá para o castelo";
+	public string WavesCompleteObjectiveText { get; set; } = "Vá para o castelo.";
 
 	[Export]
 	public string WaveCollectibleLabel { get; set; } = "os itens";
@@ -91,10 +92,16 @@ public partial class WaveController : Node2D
 	public float FinalBossScale { get; set; } = 2.0f;
 
 	[Export(PropertyHint.Range, "1,100,1")]
-	public float FinalBossMoveSpeed { get; set; } = 18.0f;
+	public float FinalBossMoveSpeed { get; set; } = 32.0f;
 
 	[Export(PropertyHint.Range, "0,100,1")]
 	public float FinalBossWanderSpeed { get; set; } = 8.0f;
+
+	[Export(PropertyHint.Range, "1,1000,1")]
+	public float FinalBossDetectionRange { get; set; } = 500.0f;
+
+	[Export(PropertyHint.Range, "1,1200,1")]
+	public float FinalBossLoseRange { get; set; } = 650.0f;
 
 	[Export(PropertyHint.Range, "0.1,10,0.1")]
 	public float FinalBossAttackCooldownSeconds { get; set; } = 1.2f;
@@ -158,6 +165,10 @@ public partial class WaveController : Node2D
 					|| FinalBossMoveSpeed <= 0.0f
 					|| !float.IsFinite(FinalBossWanderSpeed)
 					|| FinalBossWanderSpeed < 0.0f
+					|| !float.IsFinite(FinalBossDetectionRange)
+					|| FinalBossDetectionRange <= 0.0f
+					|| !float.IsFinite(FinalBossLoseRange)
+					|| FinalBossLoseRange <= FinalBossDetectionRange
 					|| !float.IsFinite(FinalBossAttackCooldownSeconds)
 					|| FinalBossAttackCooldownSeconds <= 0.0f))
 			|| (InteractWithSayoriAfterWaves && SayoriInteractionRange <= 0.0f))
@@ -334,6 +345,8 @@ public partial class WaveController : Node2D
 		slime.MaxHealth = FinalBossHealth;
 		slime.MoveSpeed = FinalBossMoveSpeed;
 		slime.WanderSpeed = FinalBossWanderSpeed;
+		slime.DetectionRange = FinalBossDetectionRange;
+		slime.LoseRange = FinalBossLoseRange;
 		slime.AttackCooldownSeconds = FinalBossAttackCooldownSeconds;
 		slime.Scale = Vector2.One * FinalBossScale;
 		_actors.AddChild(slime);
@@ -604,25 +617,33 @@ public partial class WaveController : Node2D
 		slime.MaxHealth = FinalBossHealth;
 		slime.MoveSpeed = FinalBossMoveSpeed;
 		slime.WanderSpeed = FinalBossWanderSpeed;
+		slime.DetectionRange = FinalBossDetectionRange;
+		slime.LoseRange = FinalBossLoseRange;
 		slime.AttackCooldownSeconds = FinalBossAttackCooldownSeconds;
 		slime.Scale = Vector2.One * FinalBossScale;
 		slime.Defeated += OnSlimeDefeated;
+		Vector2 bossDefeatPosition = position;
 		if (InteractWithEmmiAfterBoss)
 		{
-			slime.TreeExiting += () => SpawnEmmiAt(slime.GlobalPosition);
+			slime.Defeated += () => bossDefeatPosition = slime.GlobalPosition;
+			slime.TreeExiting += () => SpawnEmmiAt(bossDefeatPosition);
 		}
 
 		_actors.AddChild(slime);
 		if (PlayOutsideMusic)
 		{
 			_ = GetNode<MusicManager>("/root/MusicManager")
-				.TransitionToTrack(FinalBossMusicPath, MusicFadeDuration);
+				.TransitionToTrack(
+					FinalBossMusicPath,
+					MusicFadeDuration,
+					FinalBossMusicVolumeDb
+				);
 		}
 	}
 
 	private void SpawnPendingFinalBoss()
 	{
-		if (!TryGetSpawnPositions(1, out List<Vector2> positions))
+		if (!TryGetFinalBossSpawnPosition(out Vector2 position))
 		{
 			if (!_spawnFailureReported)
 			{
@@ -638,7 +659,35 @@ public partial class WaveController : Node2D
 		_finalBossSpawnPending = false;
 		_remainingSlimes = 1;
 		_inventoryHud?.SetObjectiveText("O chefe final apareceu! Derrote-o.", showOverlay: false);
-		SpawnFinalBoss(positions[0]);
+		SpawnFinalBoss(position);
+	}
+
+	private bool TryGetFinalBossSpawnPosition(out Vector2 position)
+	{
+		Vector2 mapCenter = SpawnBounds.Position + SpawnBounds.Size * 0.5f;
+		for (int attempt = 0; attempt < SpawnAttemptsPerEntity; attempt++)
+		{
+			Vector2 candidate = attempt == 0
+				? mapCenter
+				: mapCenter + new Vector2(
+					_random.RandfRange(-160.0f, 160.0f),
+					_random.RandfRange(-160.0f, 160.0f)
+				);
+
+			if (!SpawnBounds.HasPoint(candidate)
+				|| !IsInsideSpawnRegions(candidate)
+				|| _player.GlobalPosition.DistanceTo(candidate) < PlayerSpawnClearance
+				|| IsSpawnBlocked(candidate))
+			{
+				continue;
+			}
+
+			position = candidate;
+			return true;
+		}
+
+		position = Vector2.Zero;
+		return false;
 	}
 
 	private void SpawnEmmiAt(Vector2 position)
@@ -652,7 +701,7 @@ public partial class WaveController : Node2D
 		_actors.AddChild(_emmi);
 		_emmi.GlobalPosition = position;
 		_inventoryHud?.SetObjectiveText(
-			"Aproxime-se da Emmi e aperte E para conversar.",
+			"Aproxime-se da Biscuit e aperte E para conversar.",
 			showOverlay: true
 		);
 	}

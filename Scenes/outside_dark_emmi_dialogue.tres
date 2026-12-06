@@ -75,7 +75,7 @@ metadata/_custom_type_script = "uid://bap6dlhby013p"
 [sub_resource type="Resource" id="Resource_7q3c5"]
 script = ExtResource("2_line")
 Speaker = "Sayori"
-Text = "talvez o problema nunca tenha sido eles."
+Text = "Talvez o problema nunca tenha sido eles."
 Portrait = ExtResource("3_evxgx")
 UseCustomPortraitPosition = true
 PortraitPosition = Vector2(-5, -30)
@@ -111,7 +111,7 @@ metadata/_custom_type_script = "uid://bap6dlhby013p"
 [sub_resource type="Resource" id="Resource_o8xn7"]
 script = ExtResource("2_line")
 Speaker = "Penny"
-Text = "Mas um mundo perfeito não deve ter problemas, mudanças inesperadas."
+Text = "Mas um mundo perfeito não deve ter problemas e mudanças inesperadas."
 IsPlayer = true
 metadata/_custom_type_script = "uid://bap6dlhby013p"
 
@@ -129,7 +129,7 @@ metadata/_custom_type_script = "uid://bap6dlhby013p"
 [sub_resource type="Resource" id="Resource_m1eiu"]
 script = ExtResource("2_line")
 Speaker = "Biscuit"
-Text = "Mudanças são importantes Penny..."
+Text = "Mudanças são importantes, Penny..."
 Portrait = ExtResource("3_emmi_portrait")
 UseCustomPortraitPosition = true
 PortraitPosition = Vector2(-5, -30)
@@ -140,7 +140,7 @@ metadata/_custom_type_script = "uid://bap6dlhby013p"
 [sub_resource type="Resource" id="Resource_ja7lx"]
 script = ExtResource("2_line")
 Speaker = "Biscuit"
-Text = "uma flor que nunca cresce, continua sendo bonita? "
+Text = "Uma flor que nunca cresce continua sendo bonita? "
 Portrait = ExtResource("3_emmi_portrait")
 UseCustomPortraitPosition = true
 PortraitPosition = Vector2(-5, -30)
@@ -266,7 +266,7 @@ metadata/_custom_type_script = "uid://bap6dlhby013p"
 [sub_resource type="Resource" id="Resource_n7s03"]
 script = ExtResource("2_line")
 Speaker = "Penny"
-Text = "tentando controlar tudo aos meus desejos. "
+Text = "Tentando controlar tudo aos meus desejos. "
 IsPlayer = true
 metadata/_custom_type_script = "uid://bap6dlhby013p"
 

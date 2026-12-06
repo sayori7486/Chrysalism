@@ -20,6 +20,7 @@ size = Vector2(16, 21)
 radius = 16.0
 
 [node name="Collectible" type="StaticBody2D" unique_id=238363746]
+collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_collectible")
 ItemTexture = SubResource("AtlasTexture_collectible")

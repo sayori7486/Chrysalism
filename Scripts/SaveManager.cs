@@ -10,17 +10,18 @@ public partial class SaveManager : Node
 
 	public override void _EnterTree()
 	{
-		ProcessMode = ProcessModeEnum.Always;
+		GetTree().SceneChanged += OnSceneChanged;
 	}
 
-	public override void _Process(double delta)
+	private void OnSceneChanged()
 	{
-		if (_activeSlot < 0 || GetTree().CurrentScene == null)
+		Node scene = GetTree().CurrentScene;
+		if (_activeSlot < 0 || scene == null)
 		{
 			return;
 		}
 
-		string scenePath = GetTree().CurrentScene.SceneFilePath;
+		string scenePath = scene.SceneFilePath;
 		if (scenePath == _lastObservedScenePath)
 		{
 			return;

@@ -548,6 +548,7 @@ size = Vector2(18, 12)
 
 [node name="Player" type="CharacterBody2D" unique_id=310777521]
 motion_mode = 1
+collision_mask = 3
 script = ExtResource("1_player")
 Speed = 70.0
 ProjectileScene = ExtResource("7_projectile")

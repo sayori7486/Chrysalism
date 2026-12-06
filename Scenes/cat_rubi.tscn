@@ -193,6 +193,7 @@ animations = [{
 size = Vector2(9.875, 8.5)
 
 [node name="Cat_rubi" type="CharacterBody2D" unique_id=772397094]
+collision_mask = 3
 script = ExtResource("5_cat_follower")
 FollowSpeed = 70.0
 

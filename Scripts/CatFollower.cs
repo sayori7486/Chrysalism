@@ -55,14 +55,6 @@ public partial class CatFollower : CharacterBody2D
 			}
 		}
 
-		foreach (Node node in GetTree().GetNodesInGroup("cat_ignored_collisions"))
-		{
-			if (node is PhysicsBody2D obstacle)
-			{
-				AddCollisionExceptionWith(obstacle);
-			}
-		}
-
 		foreach (Node node in GetTree().GetNodesInGroup("cat_followers"))
 		{
 			if (node is CatFollower otherCat && otherCat != this)
@@ -188,7 +180,8 @@ public partial class CatFollower : CharacterBody2D
 		}
 
 		Vector2 previousPosition = GlobalPosition;
-		Velocity = toTarget.Normalized() * FollowSpeed;
+		Vector2 movementDirection = ObstacleAvoidance.GetDirection(this, target);
+		Velocity = movementDirection * FollowSpeed;
 		MoveAndSlide();
 
 		Vector2 movement = GlobalPosition - previousPosition;

@@ -2,6 +2,8 @@ using Godot;
 
 public partial class SlimeEnemy : CharacterBody2D
 {
+	private const float PathProbeDistance = 20.0f;
+
 	[Signal]
 	public delegate void DefeatedEventHandler();
 
@@ -38,6 +40,12 @@ public partial class SlimeEnemy : CharacterBody2D
 	[Export]
 	public float AttackCooldownSeconds { get; set; } = 0.6f;
 
+	[Export(PropertyHint.Range, "0,500,1")]
+	public float KnockbackSpeed { get; set; } = 90.0f;
+
+	[Export(PropertyHint.Range, "0,1,0.01")]
+	public float KnockbackDurationSeconds { get; set; } = 0.14f;
+
 	[Export(PropertyHint.Range, "1,20,1")]
 	public int MaxHealth { get; set; } = 2;
 
@@ -48,8 +56,10 @@ public partial class SlimeEnemy : CharacterBody2D
 	private Player _player = null!;
 	private string _facing = "down";
 	private float _attackCooldownRemaining;
+	private float _knockbackRemaining;
 	private float _wanderTimeRemaining;
 	private Vector2 _wanderDirection;
+	private Vector2 _knockbackDirection;
 	private float _currentHealth;
 	private float _originalSpriteAlpha;
 	private Tween _hitFlashTween = null!;
@@ -75,9 +85,13 @@ public partial class SlimeEnemy : CharacterBody2D
 			|| WanderMoveDurationMin < 0.0f
 			|| WanderMoveDurationMax < WanderMoveDurationMin
 			|| WanderPauseDurationMin < 0.0f
-			|| WanderPauseDurationMax < WanderPauseDurationMin)
+			|| WanderPauseDurationMax < WanderPauseDurationMin
+			|| !float.IsFinite(KnockbackSpeed)
+			|| KnockbackSpeed < 0.0f
+			|| !float.IsFinite(KnockbackDurationSeconds)
+			|| KnockbackDurationSeconds < 0.0f)
 		{
-			GD.PushError("SlimeEnemy has invalid detection or wandering settings.");
+			GD.PushError("SlimeEnemy has invalid detection, movement, or knockback settings.");
 			return;
 		}
 
@@ -118,6 +132,18 @@ public partial class SlimeEnemy : CharacterBody2D
 			0.0f,
 			_attackCooldownRemaining - (float)delta
 		);
+
+		if (_knockbackRemaining > 0.0f)
+		{
+			_knockbackRemaining = Mathf.Max(
+				0.0f,
+				_knockbackRemaining - (float)delta
+			);
+			Velocity = _knockbackDirection * KnockbackSpeed;
+			MoveAndSlide();
+			PlayAnimation($"walk_{_facing}");
+			return;
+		}
 
 		Vector2 toPlayer = _player.GlobalPosition - GlobalPosition;
 		float distanceSquared = toPlayer.LengthSquared();
@@ -170,14 +196,19 @@ public partial class SlimeEnemy : CharacterBody2D
 			return;
 		}
 
-		UpdateFacing(toPlayer);
-		Velocity = toPlayer.Normalized() * MoveSpeed;
+		Vector2 movementDirection = ObstacleAvoidance.GetDirection(
+			this,
+			_player.GlobalPosition,
+			AttackRange
+		);
+		UpdateFacing(movementDirection);
+		Velocity = movementDirection * MoveSpeed;
 		MoveAndSlide();
 
 		PlayAnimation($"walk_{_facing}");
 	}
 
-	public void TakeDamage(float damage = 1.0f)
+	public void TakeDamage(float damage = 1.0f, Vector2 knockbackDirection = default)
 	{
 		if (_isDefeated)
 		{
@@ -198,6 +229,19 @@ public partial class SlimeEnemy : CharacterBody2D
 			_isAttacking = false;
 			_attackHitApplied = false;
 			EmitSignal(SignalName.Defeated);
+		}
+		else if (KnockbackDurationSeconds > 0.0f
+			&& knockbackDirection.LengthSquared() > Mathf.Epsilon)
+		{
+			_knockbackDirection = knockbackDirection.Normalized();
+			_knockbackRemaining = KnockbackDurationSeconds;
+			UpdateFacing(_knockbackDirection);
+			_isAttacking = false;
+			_attackHitApplied = false;
+			_attackCooldownRemaining = Mathf.Max(
+				_attackCooldownRemaining,
+				AttackCooldownSeconds
+			);
 		}
 
 		FlashAfterHit(_isDefeated);
@@ -260,8 +304,12 @@ public partial class SlimeEnemy : CharacterBody2D
 			return;
 		}
 
-		UpdateFacing(_wanderDirection);
-		Velocity = _wanderDirection * WanderSpeed;
+		Vector2 movementDirection = ObstacleAvoidance.GetDirection(
+			this,
+			GlobalPosition + _wanderDirection * PathProbeDistance
+		);
+		UpdateFacing(movementDirection);
+		Velocity = movementDirection * WanderSpeed;
 		MoveAndSlide();
 		PlayAnimation($"walk_{_facing}");
 
@@ -301,9 +349,13 @@ public partial class SlimeEnemy : CharacterBody2D
 			return false;
 		}
 
-		Vector2 toCollectible = target.GlobalPosition - GlobalPosition;
-		UpdateFacing(toCollectible);
-		Velocity = toCollectible.Normalized() * MoveSpeed;
+		Vector2 movementDirection = ObstacleAvoidance.GetDirection(
+			this,
+			target.GlobalPosition,
+			12.0f
+		);
+		UpdateFacing(movementDirection);
+		Velocity = movementDirection * MoveSpeed;
 		MoveAndSlide();
 		PlayAnimation($"walk_{_facing}");
 		return true;
