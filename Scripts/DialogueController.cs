@@ -190,7 +190,24 @@ public partial class DialogueController : CanvasLayer
 		}
 
 		GetViewport().SetInputAsHandled();
+		AdvanceDialogue();
+	}
 
+	public override void _Input(InputEvent @event)
+	{
+		if (!_isOpen
+			|| @event is not InputEventScreenTouch touch
+			|| !touch.Pressed)
+		{
+			return;
+		}
+
+		GetViewport().SetInputAsHandled();
+		AdvanceDialogue();
+	}
+
+	private void AdvanceDialogue()
+	{
 		if (_isTyping)
 		{
 			_typingTween.Kill();

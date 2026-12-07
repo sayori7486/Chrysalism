@@ -1,3 +1,130 @@
-[gd_scene format=3 uid="uid://cc6qfdvr1q44d"]
+[gd_scene format=3 uid="uid://rhjd3g7ofnkr"]
 
-[node name="Creditos" type="Node2D" unique_id=881702782]
+[ext_resource type="Script" uid="uid://djo5h540crgnj" path="res://Scripts/CreditsScreen.cs" id="1_script"]
+[ext_resource type="FontFile" uid="uid://54j0gfvc53h7" path="res://Fonts/the-lowly-scribe.ttf" id="2_ykkye"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_credits"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.24313726, 0.08627451, 0.41960785, 0.87058824)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7647059, 0.59607846, 0.99607843, 1)
+
+[node name="Credits" type="Control" unique_id=471287806]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1930314705]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.035, 0.025, 0.045, 1)
+
+[node name="CreditsPanel" type="PanelContainer" parent="." unique_id=2013387635]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -76.0
+offset_top = -45.5
+offset_right = 76.0
+offset_bottom = 45.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_credits")
+
+[node name="Contents" type="VBoxContainer" parent="CreditsPanel" unique_id=435056516]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Title" type="Label" parent="CreditsPanel/Contents" unique_id=123173576]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7647059, 0.59607846, 0.99607843, 1)
+theme_override_fonts/font = ExtResource("2_ykkye")
+theme_override_font_sizes/font_size = 10
+text = "Creditos"
+horizontal_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="CreditsPanel/Contents" unique_id=1124395390]
+visible = false
+layout_mode = 2
+
+[node name="CreditsScroll" type="ScrollContainer" parent="CreditsPanel/Contents" unique_id=474403951]
+custom_minimum_size = Vector2(136, 48)
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 1
+
+[node name="CreditText" type="RichTextLabel" parent="CreditsPanel/Contents/CreditsScroll" unique_id=1741621599]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/default_color = Color(0.96, 0.88, 0.92, 1)
+theme_override_font_sizes/normal_font_size = 7
+theme_override_font_sizes/bold_font_size = 7
+bbcode_enabled = true
+text = "[center][font=res://Fonts/the-lowly-scribe.ttf][b]PROGRAMAÇÃO[/b][/font]
+Caio César
+
+[font=res://Fonts/the-lowly-scribe.ttf][b]ARTE[/b][/font]
+Rubens Fujimura
+
+[font=res://Fonts/the-lowly-scribe.ttf][b]DIÁLOGOS[/b][/font]
+Emmily Vitória
+
+[color=#c398fe]------------------------------[/color]
+[b]CRÉDITOS DE MÚSICA[/b]
+
+Visual Novel Audio Pack
+Compositor e sound designer: Tim Reichert
+
+Faixas: Doll Dance, Evans Full, Splatters, Death, Letting Go Main, Lurking, In Legends e I'll be Here (Full).
+
+I'll be Here — vocal e letra: Eliana Z.
+
+Licença CC BY-NC 4.0: atribuição obrigatória e uso não comercial.[/center]"
+fit_content = true
+scroll_active = false
+
+[node name="ReturnPrompt" type="Label" parent="CreditsPanel/Contents" unique_id=639272766]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7647059, 0.59607846, 0.99607843, 1)
+theme_override_font_sizes/font_size = 7
+text = "ESPAÇO / ENTER / ESC - MENU"
+horizontal_alignment = 1
+
+[node name="MobileReturnButton" type="Button" parent="." unique_id=1630919284]
+visible = false
+offset_left = 105.0
+offset_top = 153.0
+offset_right = 215.0
+offset_bottom = 171.0
+theme_override_colors/font_color = Color(0.96, 0.88, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_ykkye")
+theme_override_font_sizes/font_size = 7
+text = "VOLTAR AO MENU"
+
+[node name="TransitionFade" type="ColorRect" parent="." unique_id=1947733065]
+visible = false
+z_index = 100
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

@@ -12,6 +12,8 @@ public partial class WaveController : Node2D
 	private const string FinalScenePath = "res://Scenes/final_scene.tscn";
 	private const float FinalBossMusicVolumeDb = -8.0f;
 	private const float MusicFadeDuration = 1.0f;
+	private const float FinalBossKnockbackSpeed = 60.0f;
+	private const float FinalBossKnockbackDurationSeconds = 0.1f;
 	private const float CastleDoorDistance = 48.0f;
 	private const float CastleExitDistance = 48.0f;
 	private const float RainbowSpawnChance = 0.1f;
@@ -24,6 +26,7 @@ public partial class WaveController : Node2D
 	private static readonly Vector2 CastleDoorPosition = new(0.0f, -300.0f);
 	private static readonly Vector2 CastleExitPosition = new(0.0f, 403.0f);
 	private static int _debugRequestedWave;
+	private static bool _debugStartBossOnNextLoad;
 
 	[Export]
 	public PackedScene SlimeScene { get; set; } = null!;
@@ -140,6 +143,9 @@ public partial class WaveController : Node2D
 
 	public override void _Ready()
 	{
+		bool debugStartBoss = _debugStartBossOnNextLoad;
+		_debugStartBossOnNextLoad = false;
+
 		if (SlimeScene == null
 			|| CollectibleScene == null
 			|| CollectibleTexturesByEffect.Count != 5)
@@ -279,6 +285,29 @@ public partial class WaveController : Node2D
 			return;
 		}
 
+		if (debugStartBoss)
+		{
+			if (!SpawnFinalWaveBoss)
+			{
+				GD.PushError("The current scene is not configured for a final boss.");
+				return;
+			}
+
+			if (!TryGetFinalBossSpawnPosition(out Vector2 bossPosition))
+			{
+				GD.PushError("Could not find a safe position for the debug boss.");
+				return;
+			}
+
+			_waveNumber = SlimesPerWave.Length;
+			_remainingSlimes = 1;
+			_remainingItems = 0;
+			_waveActive = true;
+			_inventoryHud?.SetObjectiveText("Chefe final de teste. Derrote-o.", showOverlay: false);
+			SpawnFinalBoss(bossPosition);
+			return;
+		}
+
 		if (PlayOutsideMusic)
 		{
 			_ = GetNode<MusicManager>("/root/MusicManager")
@@ -292,6 +321,19 @@ public partial class WaveController : Node2D
 		}
 
 		_waveStartPending = true;
+	}
+
+	public static void DebugRequestBossOnNextLoad()
+	{
+		if (OS.IsDebugBuild())
+		{
+			_debugStartBossOnNextLoad = true;
+		}
+	}
+
+	public static void DebugCancelBossOnNextLoad()
+	{
+		_debugStartBossOnNextLoad = false;
 	}
 
 	public void DebugRestartAtWave(int waveNumber)
@@ -348,6 +390,8 @@ public partial class WaveController : Node2D
 		slime.DetectionRange = FinalBossDetectionRange;
 		slime.LoseRange = FinalBossLoseRange;
 		slime.AttackCooldownSeconds = FinalBossAttackCooldownSeconds;
+		slime.KnockbackSpeed = FinalBossKnockbackSpeed;
+		slime.KnockbackDurationSeconds = FinalBossKnockbackDurationSeconds;
 		slime.Scale = Vector2.One * FinalBossScale;
 		_actors.AddChild(slime);
 	}
@@ -620,6 +664,8 @@ public partial class WaveController : Node2D
 		slime.DetectionRange = FinalBossDetectionRange;
 		slime.LoseRange = FinalBossLoseRange;
 		slime.AttackCooldownSeconds = FinalBossAttackCooldownSeconds;
+		slime.KnockbackSpeed = FinalBossKnockbackSpeed;
+		slime.KnockbackDurationSeconds = FinalBossKnockbackDurationSeconds;
 		slime.Scale = Vector2.One * FinalBossScale;
 		slime.Defeated += OnSlimeDefeated;
 		Vector2 bossDefeatPosition = position;
@@ -698,12 +744,50 @@ public partial class WaveController : Node2D
 		}
 
 		_emmi = EmmiScene.Instantiate<Node2D>();
+		_emmi.Visible = true;
 		_actors.AddChild(_emmi);
-		_emmi.GlobalPosition = position;
+		_emmi.GlobalPosition = FindVisibleEmmiPosition(position);
+		Sprite2D emmiSprite = _emmi.GetNode<Sprite2D>("Sprite2D");
+		emmiSprite.Visible = true;
+		emmiSprite.ZAsRelative = false;
+		emmiSprite.ZIndex = 4096;
 		_inventoryHud?.SetObjectiveText(
 			"Aproxime-se da Biscuit e aperte E para conversar.",
 			showOverlay: true
 		);
+	}
+
+	private Vector2 FindVisibleEmmiPosition(Vector2 origin)
+	{
+		Vector2[] offsets =
+		[
+			new(0.0f, 24.0f),
+			new(16.0f, 16.0f),
+			new(-16.0f, 16.0f),
+			new(24.0f, 0.0f),
+			new(-24.0f, 0.0f),
+			new(0.0f, 40.0f),
+			new(32.0f, 24.0f),
+			new(-32.0f, 24.0f),
+			new(0.0f, -24.0f),
+		];
+
+		foreach (Vector2 offset in offsets)
+		{
+			Vector2 candidate = origin + offset;
+			if (!SpawnBounds.HasPoint(candidate)
+				|| !IsInsideSpawnRegions(candidate)
+				|| IsUnderTreeCanopy(candidate)
+				|| IsSpawnBlocked(candidate)
+				|| _player.GlobalPosition.DistanceTo(candidate) < 16.0f)
+			{
+				continue;
+			}
+
+			return candidate;
+		}
+
+		return origin + new Vector2(0.0f, 24.0f);
 	}
 
 	private void SpawnCollectible(
@@ -720,7 +804,6 @@ public partial class WaveController : Node2D
 
 		Collectible collectible = CollectibleScene.Instantiate<Collectible>();
 		collectible.Position = position;
-		collectible.ZIndex = 2;
 		collectible.ItemTexture = itemTexture;
 		collectible.SlowdownTexture = slowdownTexture;
 		collectible.Effect = effect;

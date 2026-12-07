@@ -8,8 +8,8 @@ public partial class Player : CharacterBody2D
 	private const float DashDurationSeconds = 0.15f;
 	private const float DashSpeedMultiplier = 3.0f;
 	private const float DashInputBufferSeconds = 0.2f;
-	private const float StaminaRecoveryDelaySeconds = 5.0f;
-	private const float StaminaRecoveryDurationSeconds = 1.0f;
+	private const float StaminaRecoveryDelaySeconds = 2.0f;
+	private const float StaminaRecoveryDurationSeconds = 0.75f;
 
 	[Signal]
 	public delegate void StaminaChangedEventHandler(float currentStamina);
@@ -324,6 +324,11 @@ public partial class Player : CharacterBody2D
 			Input.GetAxis("move_left", "move_right"),
 			Input.GetAxis("move_up", "move_down")
 		);
+		if (OS.GetName() == "Android" && direction != Vector2.Zero)
+		{
+			return direction.Normalized();
+		}
+
 		return direction.Length() > 1.0f ? direction.Normalized() : direction;
 	}
 
@@ -356,15 +361,10 @@ public partial class Player : CharacterBody2D
 		_dashTimeRemaining = DashDurationSeconds;
 		_dashInputBufferRemaining = 0.0f;
 		SetStamina(_stamina - DashStaminaCost);
-		if (_stamina <= 0.0f)
+		if (_stamina <= 0.0f && !_isRecoveringStamina)
 		{
 			_isRecoveringStamina = true;
 			_staminaRecoveryDelayRemaining = StaminaRecoveryDelaySeconds;
-		}
-		else
-		{
-			_isRecoveringStamina = false;
-			_staminaRecoveryDelayRemaining = 0.0f;
 		}
 	}
 
@@ -591,7 +591,8 @@ public partial class Player : CharacterBody2D
 		}
 		else if (HasEffect(Collectible.EffectType.DamageBoost))
 		{
-			tint = new Color(1.0f, 0.72f, 0.72f);
+			tint = new Color(1.0f, 0.15f, 0.15f);
+			tintStrength = 0.65f;
 		}
 		else if (HasEffect(Collectible.EffectType.SpeedBoost))
 		{
@@ -600,7 +601,8 @@ public partial class Player : CharacterBody2D
 		}
 		else if (HasEffect(Collectible.EffectType.Slowdown))
 		{
-			tint = new Color(0.86f, 0.74f, 1.0f);
+			tint = new Color(0.55f, 0.12f, 1.0f);
+			tintStrength = 0.85f;
 		}
 		else if (_healthIncreaseTintRemaining > 0.0f)
 		{

@@ -3,6 +3,8 @@ using Godot;
 
 public partial class DevTools : CanvasLayer
 {
+	private const string BossArenaScenePath = "res://Scenes/outside_dark.tscn";
+
 	private static readonly (string Label, string Path)[] TestScenes =
 	[
 		("Menu principal", "res://Scenes/menu.tscn"),
@@ -170,6 +172,7 @@ public partial class DevTools : CanvasLayer
 		AddButton(waveRow, "Onda 1", () => RestartAtWave(1));
 		AddButton(waveRow, "Onda 2", () => RestartAtWave(2));
 		AddButton(waveRow, "Onda 3", () => RestartAtWave(3));
+		AddButton(_actions, "Ir direto ao chefe", GoDirectlyToBoss);
 
 		AddSection("CENAS E TELEPORTE");
 		var sceneRow = new HBoxContainer();
@@ -397,6 +400,22 @@ public partial class DevTools : CanvasLayer
 
 		PrepareForSceneChange();
 		controller.DebugRestartAtWave(wave);
+	}
+
+	private void GoDirectlyToBoss()
+	{
+		PrepareForSceneChange();
+		WaveController.DebugRequestBossOnNextLoad();
+		bool changed = GetNode<SaveManager>("/root/SaveManager")
+			.DebugChangeScene(BossArenaScenePath);
+		if (changed)
+		{
+			return;
+		}
+
+		WaveController.DebugCancelBossOnNextLoad();
+		OpenPanel();
+		SetStatus("Não foi possível iniciar a fase do chefe.");
 	}
 
 	private void ChangeToSelectedScene()

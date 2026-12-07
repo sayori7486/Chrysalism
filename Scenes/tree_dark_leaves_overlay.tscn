@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bs6uj21bscf3u"]
 
 [ext_resource type="Texture2D" uid="uid://c0fami5rm0wbb" path="res://Sprites/Etc/tree2.png" id="1_tree"]
 
-[node name="LeavesOverlay" type="Sprite2D"]
-position = Vector2(0, -5.5)
+[node name="LeavesOverlay" type="Sprite2D" unique_id=20517951]
 z_index = 1
+position = Vector2(0, -5.5)
 texture = ExtResource("1_tree")
 region_enabled = true
-region_rect = Rect2(0, 0, 54, 40)
+region_rect = Rect2(0, 0, 54.093338, 35.116707)

@@ -99,9 +99,9 @@ texture = ExtResource("2_pause")
 
 [node name="PauseButtons" type="VBoxContainer" parent="." unique_id=541735158]
 offset_left = 90.0
-offset_top = 87.0
+offset_top = 88.0
 offset_right = 228.0
-offset_bottom = 133.0
+offset_bottom = 150.0
 scale = Vector2(1.01, 0.9)
 theme_override_constants/separation = 2
 
@@ -130,7 +130,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_pause_button_focus")
 text = "Menu principal"
 
-[node name="QuitButton" type="Button" parent="PauseButtons" unique_id=948471683]
+[node name="ContinueButton" type="Button" parent="PauseButtons" unique_id=948471683]
 custom_minimum_size = Vector2(138, 14)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.91, 1, 1)
@@ -140,7 +140,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_pause_button_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_pause_button_focus")
-text = "Sair"
+text = "Continuar"
 
 [node name="OptionsPanel" type="PanelContainer" parent="." unique_id=604451327]
 visible = false

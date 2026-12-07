@@ -4,6 +4,8 @@ public partial class Cutscene1 : Control
 {
 	private VideoStreamPlayer _video = null!;
 	private ColorRect _fade = null!;
+	private Button _skipButton = null!;
+	private Tween _fadeTween = null!;
 	private bool _transitioning;
 
 	public override void _Ready()
@@ -12,7 +14,10 @@ public partial class Cutscene1 : Control
 
 		_video = GetNode<VideoStreamPlayer>("AspectRatioContainer/Video");
 		_fade = GetNode<ColorRect>("FadeOverlay");
+		_skipButton = GetNode<Button>("SkipButton");
 		_video.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
+		_skipButton.Visible = OS.GetName() == "Android";
+		_skipButton.Pressed += SkipCutscene;
 
 		if (_video.Stream == null)
 		{
@@ -23,13 +28,43 @@ public partial class Cutscene1 : Control
 		_video.Finished += OnVideoFinished;
 		_video.Play();
 
-		Tween tween = CreateTween();
-		tween.TweenProperty(_fade, "color:a", 0.0f, 1.2f)
+		_fadeTween = CreateTween();
+		_fadeTween.TweenProperty(_fade, "color:a", 0.0f, 1.2f)
 			.SetTrans(Tween.TransitionType.Sine)
 			.SetEase(Tween.EaseType.InOut);
 	}
 
-	private async void OnVideoFinished()
+	public override void _UnhandledKeyInput(InputEvent @event)
+	{
+		if (@event is not InputEventKey key
+			|| !key.Pressed
+			|| key.Echo
+			|| key.Keycode is not (Key.Space or Key.Escape))
+		{
+			return;
+		}
+
+		GetViewport().SetInputAsHandled();
+		SkipCutscene();
+	}
+
+	private void OnVideoFinished()
+	{
+		TransitionToOutside();
+	}
+
+	private void SkipCutscene()
+	{
+		if (_transitioning)
+		{
+			return;
+		}
+
+		_video.Stop();
+		TransitionToOutside();
+	}
+
+	private async void TransitionToOutside()
 	{
 		if (_transitioning)
 		{
@@ -37,11 +72,16 @@ public partial class Cutscene1 : Control
 		}
 
 		_transitioning = true;
-		Tween fadeOut = CreateTween();
-		fadeOut.TweenProperty(_fade, "color:a", 1.0f, 1.0f)
+		if (_fadeTween != null && _fadeTween.IsRunning())
+		{
+			_fadeTween.Kill();
+		}
+
+		_fadeTween = CreateTween();
+		_fadeTween.TweenProperty(_fade, "color:a", 1.0f, 1.0f)
 			.SetTrans(Tween.TransitionType.Sine)
 			.SetEase(Tween.EaseType.InOut);
-		await ToSignal(fadeOut, Tween.SignalName.Finished);
+		await ToSignal(_fadeTween, Tween.SignalName.Finished);
 
 		const string outsidePath = "res://Scenes/outside.tscn";
 		Error error = GetTree().ChangeSceneToFile(outsidePath);

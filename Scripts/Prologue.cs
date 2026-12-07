@@ -34,6 +34,9 @@ public partial class Prologue : Control
 		}
 
 		BuildInterface();
+		_continueHint.Text = OS.GetName() == "Android"
+			? "TOQUE - CONTINUAR"
+			: "ESPAÇO - CONTINUAR";
 		ShowPage();
 
 		Tween fadeIn = CreateTween();
@@ -42,13 +45,14 @@ public partial class Prologue : Control
 			.SetEase(Tween.EaseType.InOut);
 	}
 
-	public override void _UnhandledInput(InputEvent @event)
+	public override void _Input(InputEvent @event)
 	{
-		if (@event is not InputEventKey key
-			|| key.Keycode != Key.Space
-			|| !key.Pressed
-			|| key.Echo
-			|| _transitioning)
+		bool continuePressed = @event is InputEventScreenTouch touch && touch.Pressed
+			|| @event is InputEventKey key
+				&& key.Keycode == Key.Space
+				&& key.Pressed
+				&& !key.Echo;
+		if (!continuePressed || _transitioning)
 		{
 			return;
 		}

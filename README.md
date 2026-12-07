@@ -28,7 +28,7 @@ dotnet build "Mundo de Penny.csproj"
 | Dash | Shift |
 | Pausar/voltar | Esc |
 
-Ao escolher **Jogar**, os slots vazios aparecem como **+**: selecione um para criar um save e iniciar uma partida. Selecione um slot ocupado para continuar; use o **X** no canto superior direito do slot para apagá-lo. O progresso é salvo automaticamente ao entrar em outra cena; continuar reabre essa cena desde o início.
+Ao escolher **Jogar**, os slots vazios aparecem como **+**: selecione um para criar um save e iniciar uma partida. Selecione um slot ocupado para continuar; use o **X** no canto superior direito do slot para apagá-lo. O progresso é salvo automaticamente durante o jogo, ao trocar de cena e antes de voltar ao menu ou sair. Continuar restaura a cena, posição e vida do jogador, além dos itens fixos já coletados nela. As ondas de inimigos recomeçam do início ao continuar uma cena com combate.
 
 Durante o jogo, **Esc** abre ou fecha a pausa. O menu de pausa oferece **Opções**, **Menu principal** e **Sair**. Em **Opções**, ajuste volume e tela cheia. No menu principal, **Esc** fecha as telas de opções/créditos.
 
@@ -41,7 +41,7 @@ O menu principal oferece **Jogar**, **Opções** e **Sair**. Em **Opções**, é
 - Prólogo, diálogos e cenas de exploração.
 - Combate com projéteis, dash, slimes e itens colecionáveis.
 - Ondas de inimigos em `outside` e `outside_dark`, com 8 itens distribuídos em 3 ondas por fase; a área escura inclui estrelas e um chefe.
-- Encontro com Emmi após o chefe e transição para a cena final.
+- Encontro com Emmi após o chefe, cena final e tela de créditos. Nos créditos, Espaço, Enter ou Esc retorna ao menu principal.
 
 ## Música
 
@@ -57,6 +57,12 @@ As faixas incluídas no projeto são usadas nestes momentos:
 | `Lurking.wav` | Chefe de `outside_dark` |
 | `In Legends.wav` | Game over |
 | `I'll be Here (Full).wav` | Cena final |
+
+## Créditos
+
+- Programação: **Caio César**
+- Arte: **Rubens Fujimura**
+- Diálogos: **Emmily Vitória**
 
 ## Créditos e licenças de áudio
 

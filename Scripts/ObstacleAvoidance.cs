@@ -2,9 +2,15 @@ using Godot;
 
 public static class ObstacleAvoidance
 {
-	private static readonly float[] ProbeDistances = [20.0f, 12.0f, 6.0f];
+	private static readonly float[] ProbeDistances = [16.0f, 8.0f, 3.0f];
 	private static readonly float[] AvoidanceAngles =
-		[45.0f, -45.0f, 90.0f, -90.0f, 135.0f, -135.0f, 180.0f];
+	[
+		22.5f, -22.5f,
+		45.0f, -45.0f,
+		90.0f, -90.0f,
+		135.0f, -135.0f,
+		180.0f
+	];
 
 	public static Vector2 GetDirection(
 		CharacterBody2D body,

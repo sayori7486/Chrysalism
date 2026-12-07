@@ -22,6 +22,11 @@ public partial class ControlsTutorial : Node
 
 	public override void _Ready()
 	{
+		if (OS.GetName() == "Android")
+		{
+			return;
+		}
+
 		if (Hints.Count == 0)
 		{
 			return;

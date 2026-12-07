@@ -9,8 +9,9 @@ public partial class PauseMenu : CanvasLayer
 	private Control _pauseButtons = null!;
 	private Button _optionsButton = null!;
 	private Button _mainMenuButton = null!;
-	private Button _quitButton = null!;
+	private Button _continueButton = null!;
 	private PanelContainer _optionsPanel = null!;
+	private Sprite2D _background = null!;
 	private HSlider _masterVolumeSlider = null!;
 	private Label _masterVolumeValue = null!;
 	private CheckButton _fullscreenToggle = null!;
@@ -27,11 +28,13 @@ public partial class PauseMenu : CanvasLayer
 
 	public override void _Ready()
 	{
+		Visible = false;
 		_pauseButtons = GetNode<Control>("PauseButtons");
 		_optionsButton = GetNode<Button>("PauseButtons/OptionsButton");
 		_mainMenuButton = GetNode<Button>("PauseButtons/MainMenuButton");
-		_quitButton = GetNode<Button>("PauseButtons/QuitButton");
+		_continueButton = GetNode<Button>("PauseButtons/ContinueButton");
 		_optionsPanel = GetNode<PanelContainer>("OptionsPanel");
+		_background = GetNode<Sprite2D>("Background");
 		_masterVolumeSlider = GetNode<HSlider>("OptionsPanel/Contents/VolumeRow/MasterVolume");
 		_masterVolumeValue = GetNode<Label>("OptionsPanel/Contents/VolumeRow/VolumeValue");
 		_fullscreenToggle = GetNode<CheckButton>("OptionsPanel/Contents/FullscreenToggle");
@@ -52,11 +55,10 @@ public partial class PauseMenu : CanvasLayer
 		LoadSettings();
 		_optionsButton.Pressed += OpenOptions;
 		_mainMenuButton.Pressed += ReturnToMainMenu;
-		_quitButton.Pressed += QuitGame;
+		_continueButton.Pressed += ClosePauseMenu;
 		_optionsBackButton.Pressed += CloseOptions;
 		_masterVolumeSlider.ValueChanged += OnMasterVolumeChanged;
 		_fullscreenToggle.Toggled += OnFullscreenToggled;
-		Visible = false;
 	}
 
 	public override void _UnhandledKeyInput(InputEvent @event)
@@ -93,13 +95,55 @@ public partial class PauseMenu : CanvasLayer
 		GetViewport().SetInputAsHandled();
 	}
 
+	public override void _Input(InputEvent @event)
+	{
+		if (OS.GetName() != "Android"
+			|| !_isOpen
+			|| @event is not InputEventScreenTouch touch
+			|| !touch.Pressed)
+		{
+			return;
+		}
+
+		if (!GetPausePanelBounds().HasPoint(touch.Position))
+		{
+			GetViewport().SetInputAsHandled();
+			ClosePauseMenu();
+		}
+	}
+
 	private bool CanPauseCurrentScene()
 	{
 		string scenePath = GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
 		return scenePath.Length > 0
 			&& scenePath != MainMenuScenePath
 			&& !scenePath.EndsWith("/game_over.tscn")
-			&& !scenePath.EndsWith("/final_scene.tscn");
+			&& !scenePath.EndsWith("/final_scene.tscn")
+			&& !scenePath.EndsWith("/creditos.tscn")
+			&& !scenePath.EndsWith("/cutscene1.tscn");
+	}
+
+	public void OpenPauseMenuFromTouch()
+	{
+		if (_isOpen || GetTree().Paused || !CanPauseCurrentScene())
+		{
+			return;
+		}
+
+		OpenPauseMenu();
+	}
+
+	private Rect2 GetPausePanelBounds()
+	{
+		Rect2 backgroundRect = _background.GetRect();
+		Transform2D backgroundTransform = _background.GetGlobalTransformWithCanvas();
+		Vector2 topLeft = backgroundTransform * backgroundRect.Position;
+		Vector2 bottomRight = backgroundTransform * (backgroundRect.Position + backgroundRect.Size);
+		Rect2 bounds = new(topLeft, bottomRight - topLeft);
+
+		return bounds.Merge(
+			_optionsPanel.Visible ? _optionsPanel.GetGlobalRect() : _pauseButtons.GetGlobalRect()
+		);
 	}
 
 	private void OpenPauseMenu()
@@ -149,6 +193,7 @@ public partial class PauseMenu : CanvasLayer
 
 	private void ReturnToMainMenu()
 	{
+		GetNode<SaveManager>("/root/SaveManager").SaveCurrentCheckpoint();
 		ClosePauseMenu();
 		Error error = GetTree().ChangeSceneToFile(MainMenuScenePath);
 		if (error == Error.Ok)
@@ -158,12 +203,6 @@ public partial class PauseMenu : CanvasLayer
 
 		GD.PushError($"PauseMenu could not open the main menu '{MainMenuScenePath}': {error}");
 		OpenPauseMenu();
-	}
-
-	private void QuitGame()
-	{
-		GetTree().Paused = false;
-		GetTree().Quit();
 	}
 
 	private void LoadSettings()

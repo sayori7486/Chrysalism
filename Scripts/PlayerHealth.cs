@@ -17,10 +17,15 @@ public partial class PlayerHealth : Node
 
 	private AnimatedSprite2D _sprite = null!;
 	private float _originalSpriteAlpha;
+	private Color _originalSpriteSelfModulate;
 	private Tween _hitFlashTween = null!;
+	private Tween _hitTintTween = null!;
 	private float _invulnerabilityRemaining;
 	private bool _gameOverStarted;
 	private bool _debugInvulnerable;
+	private int _temporaryMaxHealth;
+
+	public int PersistentMaxHealth => Mathf.Max(1, MaxHealth - _temporaryMaxHealth);
 
 	public override void _EnterTree()
 	{
@@ -44,6 +49,7 @@ public partial class PlayerHealth : Node
 		}
 
 		_originalSpriteAlpha = _sprite.Modulate.A;
+		_originalSpriteSelfModulate = _sprite.SelfModulate;
 		EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
 	}
 
@@ -79,6 +85,25 @@ public partial class PlayerHealth : Node
 		}
 	}
 
+	public bool RestoreHealth(int currentHealth, int maxHealth)
+	{
+		if (maxHealth < 1 || currentHealth < 1 || currentHealth > maxHealth)
+		{
+			GD.PushError(
+				$"Cannot restore invalid health values: {currentHealth}/{maxHealth}."
+			);
+			return false;
+		}
+
+		MaxHealth = maxHealth;
+		_temporaryMaxHealth = 0;
+		CurrentHealth = currentHealth;
+		_invulnerabilityRemaining = 0.0f;
+		_gameOverStarted = false;
+		EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
+		return true;
+	}
+
 	public void SetDebugInvulnerable(bool enabled)
 	{
 		if (!OS.IsDebugBuild())
@@ -105,6 +130,10 @@ public partial class PlayerHealth : Node
 		{
 			_hitFlashTween.Kill();
 		}
+		if (_hitTintTween != null && _hitTintTween.IsRunning())
+		{
+			_hitTintTween.Kill();
+		}
 
 		CurrentHealth = MaxHealth;
 		_invulnerabilityRemaining = 0.0f;
@@ -113,6 +142,7 @@ public partial class PlayerHealth : Node
 			Color modulation = _sprite.Modulate;
 			modulation.A = _originalSpriteAlpha;
 			_sprite.Modulate = modulation;
+			_sprite.SelfModulate = _originalSpriteSelfModulate;
 		}
 
 		EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
@@ -160,6 +190,7 @@ public partial class PlayerHealth : Node
 		}
 
 		MaxHealth += amount;
+		_temporaryMaxHealth += amount;
 		CurrentHealth = Mathf.Min(MaxHealth, CurrentHealth + amount);
 		EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
 	}
@@ -173,6 +204,7 @@ public partial class PlayerHealth : Node
 		}
 
 		MaxHealth = Mathf.Max(1, MaxHealth - amount);
+		_temporaryMaxHealth = Mathf.Max(0, _temporaryMaxHealth - amount);
 		CurrentHealth = Mathf.Min(CurrentHealth, MaxHealth);
 		EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
 	}
@@ -183,17 +215,37 @@ public partial class PlayerHealth : Node
 		{
 			_hitFlashTween.Kill();
 		}
+		if (_hitTintTween != null && _hitTintTween.IsRunning())
+		{
+			_hitTintTween.Kill();
+		}
 
 		Color modulation = _sprite.Modulate;
 		modulation.A = _originalSpriteAlpha;
 		_sprite.Modulate = modulation;
+		_sprite.SelfModulate = _originalSpriteSelfModulate;
 
 		Tween tween = CreateTween();
 		_hitFlashTween = tween;
 		int pulseCount = showGameOverAfterFlash ? 6 : 3;
 		double pulseDuration = showGameOverAfterFlash ? 0.12 : 0.07;
+		Color hitFlashColor = new(1.0f, 0.05f, 0.05f, _originalSpriteSelfModulate.A);
+		Tween tintTween = CreateTween();
+		_hitTintTween = tintTween;
 		for (int pulse = 0; pulse < pulseCount; pulse++)
 		{
+			tintTween.TweenProperty(
+				_sprite,
+				"self_modulate",
+				hitFlashColor,
+				pulseDuration
+			);
+			tintTween.TweenProperty(
+				_sprite,
+				"self_modulate",
+				_originalSpriteSelfModulate,
+				pulseDuration
+			);
 			tween.TweenProperty(
 				_sprite,
 				"modulate:a",

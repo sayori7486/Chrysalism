@@ -6,7 +6,7 @@ public partial class GameOverScreen : CanvasLayer
 	private const float MusicFadeDuration = 1.0f;
 
 	private VideoStreamPlayer _video = null!;
-	private Control _restartPrompt = null!;
+	private Label _restartPrompt = null!;
 	private ColorRect _fadeOverlay = null!;
 	private bool _videoFinished;
 	private bool _restartStarted;
@@ -19,8 +19,12 @@ public partial class GameOverScreen : CanvasLayer
 	public override void _Ready()
 	{
 		_video = GetNode<VideoStreamPlayer>("Screen/Video");
-		_restartPrompt = GetNode<Control>("Screen/RestartPrompt");
+		_restartPrompt = GetNode<Label>("Screen/RestartPrompt");
 		_fadeOverlay = GetNode<ColorRect>("Screen/FadeOverlay");
+		if (OS.GetName() == "Android")
+		{
+			_restartPrompt.Text = "Toque na tela para tentar novamente.";
+		}
 
 		if (_video.Stream == null)
 		{
@@ -46,6 +50,22 @@ public partial class GameOverScreen : CanvasLayer
 		}
 
 		GetViewport().SetInputAsHandled();
+		TryRestart();
+	}
+
+	public override void _Input(InputEvent @event)
+	{
+		if (@event is not InputEventScreenTouch touch || !touch.Pressed)
+		{
+			return;
+		}
+
+		GetViewport().SetInputAsHandled();
+		TryRestart();
+	}
+
+	private void TryRestart()
+	{
 		if (!_videoFinished || _restartStarted)
 		{
 			return;

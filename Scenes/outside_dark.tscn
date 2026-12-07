@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cl7jc8quo0hof" path="res://Sprites/Map/outside map2.png" id="1_4ie76"]
 [ext_resource type="Texture2D" uid="uid://c0fami5rm0wbb" path="res://Sprites/Etc/tree2.png" id="2_tree"]
-[ext_resource type="PackedScene" path="res://Scenes/tree_dark_leaves_overlay.tscn" id="3_tree_overlay"]
+[ext_resource type="PackedScene" uid="uid://bs6uj21bscf3u" path="res://Scenes/tree_dark_leaves_overlay.tscn" id="3_tree_overlay"]
 [ext_resource type="PackedScene" path="res://Scenes/scene_fade_in.tscn" id="4_fade_in"]
 [ext_resource type="PackedScene" uid="uid://gre1yqsgs4fh" path="res://Scenes/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" uid="uid://b6wh22c1mtwo" path="res://Scenes/health_hud.tscn" id="6_health_hud"]
@@ -71,6 +71,7 @@ FinalBossWanderSpeed = 10.0
 [node name="SceneFadeIn" parent="." unique_id=910264121 instance=ExtResource("4_fade_in")]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1581632173]
+position = Vector2(0, -32)
 texture = ExtResource("1_4ie76")
 
 [node name="CollectibleTracker" type="Node" parent="." unique_id=1534454620]
@@ -84,24 +85,26 @@ ObjectiveText = "Derrote os slimes e colete as estrelas."
 y_sort_enabled = true
 
 [node name="FonteDark" type="Sprite2D" parent="Actors" unique_id=1663999751]
-position = Vector2(1, 11)
+position = Vector2(1, -5)
 texture = ExtResource("15_yxv3p")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Actors/FonteDark" unique_id=1815418455]
-position = Vector2(604, -82)
+position = Vector2(604.1387, -65.27736)
 polygon = PackedVector2Array(-98, -161, -91, -163, -91, -165, -94, -166, -94, -170, -96, -170, -96, -178, -104, -177, -104, -167, -107, -165, -107, -163, -103, -161, -97, -161)
 
 [node name="arvore" type="Sprite2D" parent="Actors" unique_id=1299011026]
-position = Vector2(-160, 103)
+position = Vector2(-160, 130)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore" unique_id=659155627 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore2" type="Sprite2D" parent="Actors" unique_id=404994190]
 position = Vector2(-106, 298)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore2" unique_id=859415593 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore3" type="Sprite2D" parent="Actors" unique_id=1110881754]
 position = Vector2(-270, 248)
@@ -109,6 +112,7 @@ texture = ExtResource("2_tree")
 flip_h = true
 
 [node name="LeavesOverlay" parent="Actors/arvore3" unique_id=819424873 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 flip_h = true
 
 [node name="arvore4" type="Sprite2D" parent="Actors" unique_id=208557499]
@@ -117,6 +121,7 @@ texture = ExtResource("2_tree")
 flip_h = true
 
 [node name="LeavesOverlay" parent="Actors/arvore4" unique_id=763146800 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 flip_h = true
 
 [node name="arvore5" type="Sprite2D" parent="Actors" unique_id=1974049826]
@@ -124,13 +129,15 @@ position = Vector2(-367, 374)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore5" unique_id=259244940 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore6" type="Sprite2D" parent="Actors" unique_id=562519561]
-position = Vector2(96, 382)
+position = Vector2(110, 388)
 texture = ExtResource("2_tree")
 flip_h = true
 
 [node name="LeavesOverlay" parent="Actors/arvore6" unique_id=1822688020 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 flip_h = true
 
 [node name="arvore7" type="Sprite2D" parent="Actors" unique_id=530333573]
@@ -138,6 +145,7 @@ position = Vector2(203, 139)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore7" unique_id=953999071 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore8" type="Sprite2D" parent="Actors" unique_id=186982028]
 position = Vector2(469, 186)
@@ -145,6 +153,7 @@ texture = ExtResource("2_tree")
 flip_h = true
 
 [node name="LeavesOverlay" parent="Actors/arvore8" unique_id=1968975778 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 flip_h = true
 
 [node name="arvore9" type="Sprite2D" parent="Actors" unique_id=1241763859]
@@ -153,6 +162,7 @@ texture = ExtResource("2_tree")
 flip_h = true
 
 [node name="LeavesOverlay" parent="Actors/arvore9" unique_id=2019457882 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 flip_h = true
 
 [node name="arvore10" type="Sprite2D" parent="Actors" unique_id=1246663084]
@@ -160,18 +170,21 @@ position = Vector2(442, 373)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore10" unique_id=1369955752 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore11" type="Sprite2D" parent="Actors" unique_id=82441509]
 position = Vector2(-147, -138)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore11" unique_id=2010841322 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore12" type="Sprite2D" parent="Actors" unique_id=640104780]
 position = Vector2(-357, -268)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore12" unique_id=2063443923 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore13" type="Sprite2D" parent="Actors" unique_id=573591004]
 position = Vector2(-524, -329)
@@ -179,20 +192,23 @@ texture = ExtResource("2_tree")
 flip_h = true
 
 [node name="LeavesOverlay" parent="Actors/arvore13" unique_id=48024933 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 flip_h = true
 
 [node name="arvore14" type="Sprite2D" parent="Actors" unique_id=100486215]
-position = Vector2(-525, -90)
+position = Vector2(-524, -103)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore14" unique_id=766757831 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore17" type="Sprite2D" parent="Actors" unique_id=2006468940]
-position = Vector2(136, -87)
+position = Vector2(133, -100)
 texture = ExtResource("2_tree")
 flip_h = true
 
 [node name="LeavesOverlay" parent="Actors/arvore17" unique_id=1148688362 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 flip_h = true
 
 [node name="arvore18" type="Sprite2D" parent="Actors" unique_id=1680264186]
@@ -200,18 +216,21 @@ position = Vector2(237, -173)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore18" unique_id=158415279 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore19" type="Sprite2D" parent="Actors" unique_id=560677849]
-position = Vector2(504, -258)
+position = Vector2(504, -257)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore19" unique_id=1235264337 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="arvore20" type="Sprite2D" parent="Actors" unique_id=580032528]
-position = Vector2(475, -93)
+position = Vector2(476, -103)
 texture = ExtResource("2_tree")
 
 [node name="LeavesOverlay" parent="Actors/arvore20" unique_id=2028471941 instance=ExtResource("3_tree_overlay")]
+position = Vector2(0, -8)
 
 [node name="Player" parent="Actors" unique_id=1272643805 instance=ExtResource("5_player")]
 position = Vector2(0, -270)
@@ -279,6 +298,7 @@ polygon = PackedVector2Array(283, -818, 301, -817, 306, -815, 317, -815, 330, -7
 position = Vector2(5, 463)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/Fonte" unique_id=1562830433]
+position = Vector2(0, -16)
 polygon = PackedVector2Array(11, -405, 25, -408, 37, -413, 42, -418, 44, -422, 44, -437, 41, -443, 37, -447, 33, -449, 17, -454, 7, -456, -17, -456, -27, -454, -40, -450, -47, -447, -51, -443, -53, -439, -54, -437, -54, -422, -51, -417, -48, -414, -41, -410, -31, -407, -21, -405)
 
 [node name="arvore" type="StaticBody2D" parent="Collisions" unique_id=1870115752 groups=["cat_ignored_collisions"]]
@@ -310,6 +330,7 @@ polygon = PackedVector2Array(-122, -150, -118, -152, -118, -154, -120, -156, -12
 position = Vector2(-46, 293)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore5" unique_id=946105536]
+position = Vector2(0, 27)
 polygon = PackedVector2Array(-104, -166, -111, -164, -116, -164, -120, -166, -120, -167, -118, -170, -117, -170, -117, -180, -108, -180, -108, -173, -107, -172)
 
 [node name="arvore6" type="StaticBody2D" parent="Collisions" unique_id=299862713 groups=["cat_ignored_collisions"]]
@@ -334,6 +355,7 @@ polygon = PackedVector2Array(-94, -214, -98, -211, -103, -211, -110, -213, -110,
 position = Vector2(-415, 105)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore9" unique_id=1567366360]
+position = Vector2(1, -12)
 polygon = PackedVector2Array(-100, -172, -107, -170, -112, -170, -113, -172, -116, -172, -116, -173, -113, -175, -113, -186, -104, -186, -104, -177, -103, -177)
 
 [node name="arvore10" type="StaticBody2D" parent="Collisions" unique_id=2063170455 groups=["cat_ignored_collisions"]]
@@ -346,6 +368,7 @@ polygon = PackedVector2Array(-71, -154, -78, -151, -83, -151, -87, -154, -87, -1
 position = Vector2(191, 571)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore11" unique_id=1664226128]
+position = Vector2(14, 6)
 polygon = PackedVector2Array(-105, -166, -98, -164, -93, -164, -89, -165, -89, -167, -92, -169, -92, -180, -101, -180, -101, -172, -102, -172, -102, -169)
 
 [node name="arvore12" type="StaticBody2D" parent="Collisions" unique_id=1277221466 groups=["cat_ignored_collisions"]]
@@ -370,6 +393,7 @@ polygon = PackedVector2Array(-115, -136, -119, -134, -124, -134, -131, -136, -13
 position = Vector2(593, 100)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore15" unique_id=52884795]
+position = Vector2(1, -10)
 polygon = PackedVector2Array(-124, -169, -120, -167, -115, -167, -108, -169, -108, -171, -111, -172, -111, -176, -112, -176, -112, -187, -121, -187, -121, -172)
 
 [node name="arvore16" type="StaticBody2D" parent="Collisions" unique_id=190288396 groups=["cat_ignored_collisions"]]
@@ -385,7 +409,7 @@ polygon = PackedVector2Array(-119, -175, -115, -173, -110, -173, -103, -174, -10
 position = Vector2(239, 112)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/arvore18" unique_id=30348686]
-polygon = PackedVector2Array(-113, -175, -106, -173, -101, -173, -97, -175, -97, -177, -100, -179, -100, -190, -109, -190, -109, -182, -110, -182, -110, -179, -111, -179, -113, -177)
+polygon = PackedVector2Array(-116, -188, -109, -186, -104, -186, -100, -188, -100, -190, -103, -192, -103, -203, -112, -203, -112, -195, -113, -195, -113, -192, -114, -192, -116, -190)
 
 [node name="HealthHUD" parent="." unique_id=68798281 instance=ExtResource("6_health_hud")]
 

@@ -13,6 +13,7 @@ public partial class CollectibleTracker : Node
 	public delegate void CollectibleCollectedEventHandler(Collectible collectible);
 
 	private readonly HashSet<Collectible> _remaining = new();
+	private readonly HashSet<string> _collectedSceneItemPaths = new();
 	private int _total;
 	private int _expectedTotal;
 
@@ -63,12 +64,76 @@ public partial class CollectibleTracker : Node
 			GD.PushError("Player was not found while applying a collectible effect.");
 		}
 
+		string sceneItemPath = GetSceneItemPath(collectible);
+		if (!string.IsNullOrEmpty(sceneItemPath))
+		{
+			_collectedSceneItemPaths.Add(sceneItemPath);
+		}
+
 		EmitSignal(SignalName.CollectibleCollected, collectible);
 		EmitSignal(SignalName.CollectionProgressChanged, Collected, ProgressTotal);
 
+		EmitAllCollectiblesCollectedIfComplete();
+	}
+
+	public string[] GetCollectedSceneItemPaths()
+	{
+		var paths = new List<string>(_collectedSceneItemPaths);
+		paths.Sort();
+		return paths.ToArray();
+	}
+
+	public void RestoreCollectedSceneItems(IEnumerable<string> itemPaths)
+	{
+		Node scene = GetTree().CurrentScene;
+		if (scene == null)
+		{
+			GD.PushError("CollectibleTracker cannot restore items without a current scene.");
+			return;
+		}
+
+		bool changed = false;
+		foreach (string itemPath in itemPaths)
+		{
+			if (string.IsNullOrWhiteSpace(itemPath))
+			{
+				continue;
+			}
+
+			Collectible collectible = scene.GetNodeOrNull<Collectible>(new NodePath(itemPath))!;
+			if (collectible == null || collectible.Owner == null || !_remaining.Remove(collectible))
+			{
+				continue;
+			}
+
+			_collectedSceneItemPaths.Add(itemPath);
+			collectible.QueueFree();
+			changed = true;
+		}
+
+		if (changed)
+		{
+			EmitSignal(SignalName.CollectionProgressChanged, Collected, ProgressTotal);
+			EmitAllCollectiblesCollectedIfComplete();
+		}
+	}
+
+	private void EmitAllCollectiblesCollectedIfComplete()
+	{
 		if (_remaining.Count == 0 && _total > 0)
 		{
 			EmitSignal(SignalName.AllCollectiblesCollected);
 		}
+	}
+
+	private string GetSceneItemPath(Collectible collectible)
+	{
+		Node scene = GetTree().CurrentScene;
+		if (scene == null || collectible.Owner == null)
+		{
+			return string.Empty;
+		}
+
+		return scene.GetPathTo(collectible).ToString();
 	}
 }

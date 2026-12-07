@@ -87,7 +87,8 @@ position = Vector2(-14, 404)
 WaitForDialogueBeforeFollowing = false
 
 [node name="cat_sayori" parent="Actors" unique_id=1924441376 instance=ExtResource("15_cat_sayori")]
-position = Vector2(0, -340)
+position = Vector2(0, -312)
+FollowDistance = 16.0
 
 [node name="HealthHUD" parent="." unique_id=33797915 instance=ExtResource("3_health_hud")]
 

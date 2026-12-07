@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 public partial class SaveManager : Node
@@ -5,12 +6,48 @@ public partial class SaveManager : Node
 	private const int SaveSlotCount = 3;
 	private const string PrologueScenePath = "res://Scenes/prologue.tscn";
 	private const string MainMenuScenePath = "res://Scenes/menu.tscn";
+	private const string CreditsScenePath = "res://Scenes/creditos.tscn";
+	private const float AutosaveIntervalSeconds = 2.0f;
 	private int _activeSlot = -1;
 	private string _lastObservedScenePath = string.Empty;
+	private string _pendingRestoreScenePath = string.Empty;
+	private float _autosaveRemaining;
+	private bool _restorePending;
 
 	public override void _EnterTree()
 	{
+		ProcessMode = ProcessModeEnum.Always;
 		GetTree().SceneChanged += OnSceneChanged;
+	}
+
+	public override void _ExitTree()
+	{
+		GetTree().SceneChanged -= OnSceneChanged;
+	}
+
+	public override void _Process(double delta)
+	{
+		if (_activeSlot < 0)
+		{
+			return;
+		}
+
+		_autosaveRemaining -= (float)delta;
+		if (_autosaveRemaining > 0.0f)
+		{
+			return;
+		}
+
+		_autosaveRemaining = AutosaveIntervalSeconds;
+		SaveCurrentCheckpoint();
+	}
+
+	public override void _Notification(int what)
+	{
+		if (what == NotificationWMCloseRequest)
+		{
+			SaveCurrentCheckpoint();
+		}
 	}
 
 	private void OnSceneChanged()
@@ -22,20 +59,60 @@ public partial class SaveManager : Node
 		}
 
 		string scenePath = scene.SceneFilePath;
-		if (scenePath == _lastObservedScenePath)
+		if (scenePath == _lastObservedScenePath && !_restorePending)
 		{
 			return;
 		}
 
 		_lastObservedScenePath = scenePath;
+		_autosaveRemaining = AutosaveIntervalSeconds;
 		if (scenePath.Length == 0
 			|| scenePath == MainMenuScenePath
+			|| scenePath == CreditsScenePath
 			|| scenePath.EndsWith("/game_over.tscn")
 			|| scenePath.EndsWith("/final_scene.tscn"))
 		{
 			return;
 		}
 
+		bool shouldRestore = _restorePending && scenePath == _pendingRestoreScenePath;
+		_restorePending = false;
+		_pendingRestoreScenePath = string.Empty;
+		if (shouldRestore)
+		{
+			if (!RestoreCheckpoint(_activeSlot))
+			{
+				return;
+			}
+		}
+
+		SaveCheckpoint(_activeSlot, scenePath);
+	}
+
+	public void SaveCurrentCheckpoint()
+	{
+		if (_activeSlot < 0)
+		{
+			return;
+		}
+
+		Node scene = GetTree().CurrentScene;
+		if (scene == null)
+		{
+			return;
+		}
+
+		string scenePath = scene.SceneFilePath;
+		if (string.IsNullOrWhiteSpace(scenePath)
+			|| scenePath == MainMenuScenePath
+			|| scenePath == CreditsScenePath
+			|| scenePath.EndsWith("/game_over.tscn")
+			|| scenePath.EndsWith("/final_scene.tscn"))
+		{
+			return;
+		}
+
+		_lastObservedScenePath = scenePath;
 		SaveCheckpoint(_activeSlot, scenePath);
 	}
 
@@ -82,6 +159,8 @@ public partial class SaveManager : Node
 
 		_activeSlot = slot;
 		_lastObservedScenePath = PrologueScenePath;
+		_restorePending = false;
+		_pendingRestoreScenePath = string.Empty;
 		return ChangeToScene(PrologueScenePath);
 	}
 
@@ -109,8 +188,16 @@ public partial class SaveManager : Node
 		}
 
 		_activeSlot = slot;
-		_lastObservedScenePath = scenePath;
-		return ChangeToScene(scenePath);
+		_restorePending = true;
+		_pendingRestoreScenePath = scenePath;
+		bool changed = ChangeToScene(scenePath);
+		if (!changed)
+		{
+			_restorePending = false;
+			_pendingRestoreScenePath = string.Empty;
+		}
+
+		return changed;
 	}
 
 	public bool DeleteSave(int slot)
@@ -176,11 +263,134 @@ public partial class SaveManager : Node
 		}
 
 		config.SetValue("save", "scene_path", scenePath);
+		Player player = GetTree().GetFirstNodeInGroup("player") as Player;
+		PlayerHealth health = player?.GetNodeOrNull<PlayerHealth>("Health")!;
+		if (player != null && health == null)
+		{
+			GD.PushError("SaveManager found a player without a PlayerHealth component.");
+			return;
+		}
+
+		if (health != null && health.CurrentHealth <= 0)
+		{
+			return;
+		}
+
+		config.SetValue("save", "has_player_state", player != null && health != null);
+		if (player != null && health != null)
+		{
+			Vector2 position = player.GlobalPosition;
+			if (!float.IsFinite(position.X) || !float.IsFinite(position.Y))
+			{
+				GD.PushError("SaveManager cannot save an invalid player position.");
+				return;
+			}
+
+			config.SetValue("save", "player_position_x", position.X);
+			config.SetValue("save", "player_position_y", position.Y);
+			config.SetValue(
+				"save",
+				"player_current_health",
+				Mathf.Min(health.CurrentHealth, health.PersistentMaxHealth)
+			);
+			config.SetValue("save", "player_max_health", health.PersistentMaxHealth);
+		}
+
+		CollectibleTracker tracker =
+			GetTree().GetFirstNodeInGroup("collectible_tracker") as CollectibleTracker;
+		string[] collectedPaths = tracker?.GetCollectedSceneItemPaths() ?? [];
+		config.SetValue("save", "collected_item_count", collectedPaths.Length);
+		for (int index = 0; index < collectedPaths.Length; index++)
+		{
+			config.SetValue("save", $"collected_item_{index}", collectedPaths[index]);
+		}
+
 		Error saveError = config.Save(GetSlotPath(slot));
 		if (saveError != Error.Ok)
 		{
 			GD.PushError($"Could not save checkpoint for slot {slot + 1}: {saveError}");
 		}
+	}
+
+	private bool RestoreCheckpoint(int slot)
+	{
+		var config = new ConfigFile();
+		Error loadError = config.Load(GetSlotPath(slot));
+		if (loadError != Error.Ok)
+		{
+			GD.PushError($"Could not load checkpoint for slot {slot + 1}: {loadError}");
+			return false;
+		}
+
+		bool hasPlayerState = config.GetValue("save", "has_player_state", false).AsBool();
+		Player player = null!;
+		PlayerHealth health = null!;
+		float x = 0.0f;
+		float y = 0.0f;
+		int currentHealth = 0;
+		int maxHealth = 0;
+		if (hasPlayerState)
+		{
+			if (GetTree().GetFirstNodeInGroup("player") is not Player foundPlayer)
+			{
+				GD.PushError("Save checkpoint contains player state, but the scene has no player.");
+				return false;
+			}
+
+			player = foundPlayer;
+			health = player.GetNodeOrNull<PlayerHealth>("Health")!;
+			if (health == null)
+			{
+				GD.PushError("Save checkpoint contains player state, but the player has no health component.");
+				return false;
+			}
+
+			x = (float)config.GetValue("save", "player_position_x", 0.0).AsDouble();
+			y = (float)config.GetValue("save", "player_position_y", 0.0).AsDouble();
+			currentHealth = config.GetValue("save", "player_current_health", 0).AsInt32();
+			maxHealth = config.GetValue("save", "player_max_health", 0).AsInt32();
+			if (!float.IsFinite(x) || !float.IsFinite(y))
+			{
+				GD.PushError($"Save slot {slot + 1} contains an invalid player position.");
+				return false;
+			}
+
+			if (!health.RestoreHealth(currentHealth, maxHealth))
+			{
+				return false;
+			}
+
+			player.GlobalPosition = new Vector2(x, y);
+			player.Velocity = Vector2.Zero;
+		}
+
+		int collectedCount = config.GetValue("save", "collected_item_count", 0).AsInt32();
+		if (collectedCount < 0 || collectedCount > 256)
+		{
+			GD.PushError($"Save slot {slot + 1} contains an invalid collected-item count.");
+			return false;
+		}
+
+		var collectedPaths = new List<string>(collectedCount);
+		for (int index = 0; index < collectedCount; index++)
+		{
+			string path = config.GetValue(
+				"save",
+				$"collected_item_{index}",
+				""
+			).AsString();
+			if (!string.IsNullOrWhiteSpace(path))
+			{
+				collectedPaths.Add(path);
+			}
+		}
+
+		if (GetTree().GetFirstNodeInGroup("collectible_tracker") is CollectibleTracker tracker)
+		{
+			tracker.RestoreCollectedSceneItems(collectedPaths);
+		}
+
+		return true;
 	}
 
 	private bool ChangeToScene(string scenePath)

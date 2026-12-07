@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Godot;
 
 public partial class CatFollower : CharacterBody2D
@@ -12,18 +11,8 @@ public partial class CatFollower : CharacterBody2D
 	[Export]
 	public float FollowDistance { get; set; } = 20.0f;
 
-	[Export]
-	public float WaypointTolerance { get; set; } = 1.5f;
-
-	private const float TrailSampleDistance = 4.0f;
-	private const int TrailPruneThreshold = 128;
-	private readonly List<Vector2> _trailPoints = new();
-	private readonly List<float> _trailDistances = new();
 	private Player _player = null!;
 	private AnimatedSprite2D _sprite = null!;
-	private Vector2 _lastPlayerSample;
-	private float _trailLength;
-	private int _catTrailIndex;
 	private string _facing = "down";
 	private bool _isFollowing;
 
@@ -88,8 +77,7 @@ public partial class CatFollower : CharacterBody2D
 			return;
 		}
 
-		RecordPlayerTrail();
-		FollowTrail();
+		FollowPlayer();
 	}
 
 	private void StartFollowing()
@@ -99,89 +87,31 @@ public partial class CatFollower : CharacterBody2D
 			return;
 		}
 
-		AddTrailPoint(GlobalPosition);
-		AddTrailPoint(_player.GlobalPosition);
-		_lastPlayerSample = _player.GlobalPosition;
 		_isFollowing = true;
 	}
 
-	private void RecordPlayerTrail()
+	private void FollowPlayer()
 	{
-		Vector2 playerPosition = _player.GlobalPosition;
-		Vector2 toPlayer = playerPosition - _lastPlayerSample;
-
-		while (toPlayer.Length() >= TrailSampleDistance)
-		{
-			_lastPlayerSample += toPlayer.Normalized() * TrailSampleDistance;
-			AddTrailPoint(_lastPlayerSample);
-			toPlayer = playerPosition - _lastPlayerSample;
-		}
-	}
-
-	private void AddTrailPoint(Vector2 point)
-	{
-		if (_trailPoints.Count == 0)
-		{
-			_trailPoints.Add(point);
-			_trailDistances.Add(0.0f);
-			return;
-		}
-
-		float segmentLength = _trailPoints[^1].DistanceTo(point);
-		if (segmentLength <= 0.001f)
-		{
-			return;
-		}
-
-		_trailLength += segmentLength;
-		_trailPoints.Add(point);
-		_trailDistances.Add(_trailLength);
-	}
-
-	private void FollowTrail()
-	{
-		float targetDistance = _trailLength - Mathf.Max(0.0f, FollowDistance);
-		float currentDistance = _trailDistances[_catTrailIndex];
-		if (targetDistance <= currentDistance)
+		Vector2 toPlayer = _player.GlobalPosition - GlobalPosition;
+		if (toPlayer.Length() <= Mathf.Max(0.0f, FollowDistance))
 		{
 			StopMoving();
 			return;
 		}
 
-		int nextIndex = _catTrailIndex + 1;
-		float nextDistance = _trailDistances[nextIndex];
-		Vector2 target;
-
-		if (nextDistance <= targetDistance)
-		{
-			target = _trailPoints[nextIndex];
-			if (MoveToward(target))
-			{
-				_catTrailIndex = nextIndex;
-				PruneTrail();
-			}
-
-			return;
-		}
-
-		float segmentLength = nextDistance - currentDistance;
-		float progress = (targetDistance - currentDistance) / segmentLength;
-		target = _trailPoints[_catTrailIndex].Lerp(_trailPoints[nextIndex], progress);
-		MoveToward(target);
-	}
-
-	private bool MoveToward(Vector2 target)
-	{
-		Vector2 toTarget = target - GlobalPosition;
-		if (toTarget.Length() <= Mathf.Max(0.1f, WaypointTolerance))
+		Vector2 direction = ObstacleAvoidance.GetDirection(
+			this,
+			_player.GlobalPosition,
+			FollowDistance
+		);
+		if (direction == Vector2.Zero)
 		{
 			StopMoving();
-			return true;
+			return;
 		}
 
 		Vector2 previousPosition = GlobalPosition;
-		Vector2 movementDirection = ObstacleAvoidance.GetDirection(this, target);
-		Velocity = movementDirection * FollowSpeed;
+		Velocity = direction * FollowSpeed;
 		MoveAndSlide();
 
 		Vector2 movement = GlobalPosition - previousPosition;
@@ -194,8 +124,6 @@ public partial class CatFollower : CharacterBody2D
 			Velocity = Vector2.Zero;
 			PlayAnimation($"idle_{_facing}");
 		}
-
-		return GlobalPosition.DistanceTo(target) <= Mathf.Max(0.1f, WaypointTolerance);
 	}
 
 	private void StopMoving()
@@ -203,25 +131,6 @@ public partial class CatFollower : CharacterBody2D
 		Velocity = Vector2.Zero;
 		MoveAndSlide();
 		PlayAnimation($"idle_{_facing}");
-	}
-
-	private void PruneTrail()
-	{
-		if (_catTrailIndex < TrailPruneThreshold)
-		{
-			return;
-		}
-
-		float distanceOffset = _trailDistances[_catTrailIndex];
-		_trailPoints.RemoveRange(0, _catTrailIndex);
-		_trailDistances.RemoveRange(0, _catTrailIndex);
-		for (int i = 0; i < _trailDistances.Count; i++)
-		{
-			_trailDistances[i] -= distanceOffset;
-		}
-
-		_trailLength -= distanceOffset;
-		_catTrailIndex = 0;
 	}
 
 	private void UpdateAnimation(Vector2 direction)

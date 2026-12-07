@@ -89,8 +89,24 @@ public partial class InventoryHUD : CanvasLayer
 			return;
 		}
 
-		_objectiveOverlay.Visible = !_objectiveOverlay.Visible;
+		ToggleObjectiveOverlay();
 		GetViewport().SetInputAsHandled();
+	}
+
+	public void ToggleObjectiveOverlay()
+	{
+		if (_objectiveOverlay == null)
+		{
+			if (string.IsNullOrWhiteSpace(ObjectiveText))
+			{
+				GD.PushError("InventoryHUD cannot show an objective overlay without objective text.");
+				return;
+			}
+
+			BuildObjectiveOverlay();
+		}
+
+		_objectiveOverlay.Visible = !_objectiveOverlay.Visible;
 	}
 
 	private void BuildCollectionBar()
@@ -139,7 +155,9 @@ public partial class InventoryHUD : CanvasLayer
 
 		var bar = new Node2D
 		{
-			Position = new Vector2(306.0f, 166.0f),
+			Position = OS.GetName() == "Android"
+				? new Vector2(306.0f, 43.0f)
+				: new Vector2(306.0f, 166.0f),
 		};
 		_collectionBarSprite = new Sprite2D
 		{

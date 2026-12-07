@@ -6,7 +6,6 @@
 [ext_resource type="Texture2D" uid="uid://bc0iyclbfewa2" path="res://Sprites/Penny/Attack/penny-ataque-frame-9.png" id="3_pu2lt"]
 [ext_resource type="Texture2D" uid="uid://bwdguhtj3ua1o" path="res://Sprites/Penny/Walk/penny-walk-frame-1.png" id="3_x3wgy"]
 [ext_resource type="Texture2D" uid="uid://88nnmvuatfqd" path="res://Sprites/Penny/Walk/penny-walk-frame-2.png" id="4_3smsa"]
-[ext_resource type="Texture2D" uid="uid://bhfu4mb2u5u84" path="res://Sprites/Penny/Attack/penny-ataque-frame-10.png" id="4_ukyrk"]
 [ext_resource type="Texture2D" uid="uid://ngrjkrqn1gkt" path="res://Sprites/Penny/Attack/penny-ataque-frame-11.png" id="5_7dp3o"]
 [ext_resource type="Texture2D" uid="uid://cj05rwd430o1k" path="res://Sprites/Penny/Walk/penny-walk-frame-3.png" id="5_8erm5"]
 [ext_resource type="Texture2D" uid="uid://ckv6u1nh17sd8" path="res://Sprites/Penny/Attack/penny-ataque-frame-12.png" id="6_h4iuc"]
@@ -16,6 +15,9 @@
 [ext_resource type="Texture2D" uid="uid://iannjte7vnbu" path="res://Sprites/Penny/Walk + Staff/penny-cajado-frame-5.png" id="9_fd4e3"]
 [ext_resource type="Texture2D" uid="uid://bxe543goko3fe" path="res://Sprites/Penny/Walk + Staff/penny-cajado-frame-6.png" id="10_qqcod"]
 [ext_resource type="Texture2D" uid="uid://dbibr1da8k8bh" path="res://Sprites/Penny/Walk + Staff/penny-cajado-frame-7.png" id="11_igrcy"]
+[ext_resource type="Script" uid="uid://cievp4gmxqv2q" path="res://Scenes/MobileControls.cs" id="16_qqcod"]
+[ext_resource type="Texture2D" uid="uid://cko5rf8ki51sc" path="res://Sprites/Etc/ui_android.png" id="17_igrcy"]
+[ext_resource type="Script" uid="uid://clmeqr5xr1xhg" path="res://Scripts/VirtualJoystick.cs" id="18_joystick"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_83xs0"]
 atlas = ExtResource("2_gymyn")
@@ -23,10 +25,6 @@ region = Rect2(0, 0, 23, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ypfnu"]
 atlas = ExtResource("3_pu2lt")
-region = Rect2(0, 0, 23, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_xuaoq"]
-atlas = ExtResource("4_ukyrk")
 region = Rect2(0, 0, 23, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wohnl"]
@@ -45,10 +43,6 @@ region = Rect2(46, 0, 23, 32)
 atlas = ExtResource("3_pu2lt")
 region = Rect2(46, 0, 23, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_8gxox"]
-atlas = ExtResource("4_ukyrk")
-region = Rect2(46, 0, 23, 32)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_11gg7"]
 atlas = ExtResource("5_7dp3o")
 region = Rect2(46, 0, 23, 32)
@@ -65,10 +59,6 @@ region = Rect2(23, 0, 23, 32)
 atlas = ExtResource("3_pu2lt")
 region = Rect2(23, 0, 23, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_sweqm"]
-atlas = ExtResource("4_ukyrk")
-region = Rect2(23, 0, 23, 32)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_ph33w"]
 atlas = ExtResource("5_7dp3o")
 region = Rect2(23, 0, 23, 32)
@@ -83,10 +73,6 @@ region = Rect2(69, 0, 23, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_nmr2m"]
 atlas = ExtResource("3_pu2lt")
-region = Rect2(69, 0, 23, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ax3m3"]
-atlas = ExtResource("4_ukyrk")
 region = Rect2(69, 0, 23, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3vlem"]
@@ -546,9 +532,42 @@ size = Vector2(16, 10)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
 size = Vector2(18, 12)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_mkerq"]
+atlas = ExtResource("17_igrcy")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2a8f"]
+atlas = ExtResource("17_igrcy")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_12jbx"]
+radius = 15.31
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r77xr"]
+atlas = ExtResource("17_igrcy")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e0se8"]
+atlas = ExtResource("17_igrcy")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_evxgx"]
+atlas = ExtResource("17_igrcy")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kyjc"]
+atlas = ExtResource("17_igrcy")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pause"]
+size = Vector2(40, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_objectives"]
+size = Vector2(56, 20)
+
 [node name="Player" type="CharacterBody2D" unique_id=310777521]
-motion_mode = 1
 collision_mask = 3
+motion_mode = 1
 script = ExtResource("1_player")
 Speed = 70.0
 ProjectileScene = ExtResource("7_projectile")
@@ -574,3 +593,72 @@ script = ExtResource("6_health")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=644731861]
 enabled = false
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1633653738]
+visible = false
+script = ExtResource("16_qqcod")
+
+[node name="VirtualJoystick" type="Control" parent="CanvasLayer" unique_id=1489151945]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 96.0
+offset_right = 96.0
+offset_bottom = 176.0
+script = ExtResource("18_joystick")
+
+[node name="TouchScreenButton" type="TouchScreenButton" parent="CanvasLayer" unique_id=555957709]
+visible = false
+position = Vector2(194, 113)
+texture_normal = SubResource("AtlasTexture_mkerq")
+texture_pressed = SubResource("AtlasTexture_c2a8f")
+shape = SubResource("CircleShape2D_12jbx")
+action = "attack"
+
+[node name="TouchScreenButton2" type="TouchScreenButton" parent="CanvasLayer" unique_id=440446640]
+visible = false
+position = Vector2(226, 83)
+texture_normal = SubResource("AtlasTexture_r77xr")
+texture_pressed = SubResource("AtlasTexture_e0se8")
+shape = SubResource("CircleShape2D_12jbx")
+action = "dash"
+
+[node name="TouchScreenButton3" type="TouchScreenButton" parent="CanvasLayer" unique_id=2050847198]
+visible = false
+position = Vector2(259, 113)
+texture_normal = SubResource("AtlasTexture_evxgx")
+texture_pressed = SubResource("AtlasTexture_8kyjc")
+shape = SubResource("CircleShape2D_12jbx")
+action = "interact"
+
+[node name="PauseButton" type="Button" parent="CanvasLayer" unique_id=1171991455]
+visible = false
+offset_left = 285.45456
+offset_top = 5.0
+offset_right = 316.0
+offset_bottom = 26.0
+theme_override_font_sizes/font_size = 8
+text = " | |
+"
+
+[node name="PauseTouchButton" type="TouchScreenButton" parent="CanvasLayer" unique_id=1394653417]
+visible = false
+position = Vector2(300, 16)
+shape = SubResource("RectangleShape2D_pause")
+action = "mobile_pause"
+
+[node name="ObjectivesButton" type="Button" parent="CanvasLayer" unique_id=1348476752]
+visible = false
+offset_left = 222.0
+offset_top = 6.0
+offset_right = 278.0
+offset_bottom = 26.0
+theme_override_font_sizes/font_size = 6
+text = "Objetivos"
+
+[node name="ObjectivesTouchButton" type="TouchScreenButton" parent="CanvasLayer" unique_id=1348746123]
+visible = false
+position = Vector2(250, 16)
+shape = SubResource("RectangleShape2D_objectives")
+action = "mobile_objectives"

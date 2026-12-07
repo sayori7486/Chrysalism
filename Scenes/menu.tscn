@@ -302,16 +302,18 @@ size_flags_horizontal = 3
 theme_override_colors/default_color = Color(0.53, 0.17, 0.33, 1)
 theme_override_font_sizes/normal_font_size = 7
 text = "Visual Novel Audio Pack
+Programação: Caio César
+Arte: Rubens Fujimura
+Diálogos: Emmily Vitória
+
+--------------------
+CRÉDITOS DE MÚSICA
+
 Compositor e sound designer: Tim Reichert
-
-Faixas: Doll Dance, Evans Full,
-Splatters, Death, Letting Go Main,
-Lurking, In Legends e I'll be Here (Full).
-
+Faixas: Doll Dance, Evans Full, Splatters, Death, Letting Go Main, Lurking, In Legends e I'll be Here (Full).
 I'll be Here — vocal e letra: Eliana Z.
 
-Músicas: CC BY-NC 4.0.
-Uso não comercial; atribuição obrigatória."
+Licença CC BY-NC 4.0: atribuição obrigatória e uso não comercial."
 fit_content = true
 
 [node name="BackButton" type="Button" parent="CreditsPanel/Contents" unique_id=1153001893]
