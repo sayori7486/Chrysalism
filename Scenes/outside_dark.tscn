@@ -14,7 +14,7 @@
 [ext_resource type="Script" uid="uid://bjs1n2wx0xi37" path="res://Scripts/InventoryHUD.cs" id="12_inventory_hud"]
 [ext_resource type="Script" uid="uid://cfm6cnyrg7fxw" path="res://Scripts/WaveController.cs" id="13_wave_controller"]
 [ext_resource type="PackedScene" uid="uid://spv4a2ltn080" path="res://Scenes/slime.tscn" id="14_slime"]
-[ext_resource type="PackedScene" path="res://Scenes/cat_emmi.tscn" id="15_emmi"]
+[ext_resource type="PackedScene" uid="uid://ctclv2h0dqkgt" path="res://Scenes/cat_emmi.tscn" id="15_emmi"]
 [ext_resource type="Texture2D" uid="uid://ohcm3o8tem2f" path="res://Sprites/Etc/fonte_dark.png" id="15_yxv3p"]
 [ext_resource type="PackedScene" uid="uid://cytdhaunukmrv" path="res://Scenes/dialogue_ui.tscn" id="16_dialogue_ui"]
 [ext_resource type="Resource" uid="uid://djdbclqgx6v8d" path="res://Scenes/outside_dark_emmi_dialogue.tres" id="17_emmi_dialogue"]
@@ -61,7 +61,6 @@ TransitionToCastleOnCompletion = false
 WavesCompleteObjectiveText = "Todas as estrelas foram coletadas."
 WaveCollectibleLabel = "as estrelas"
 InteractWithEmmiAfterBoss = true
-EmmiScene = ExtResource("15_emmi")
 EnhancedSlimeCountPerWave = 1
 EnhancedSlimeScale = 1.35
 SpawnFinalWaveBoss = true
@@ -245,6 +244,10 @@ WaitForDialogueBeforeFollowing = false
 [node name="cat_sayori" parent="Actors" unique_id=760190840 instance=ExtResource("8_cat_sayori")]
 position = Vector2(14, -280)
 WaitForDialogueBeforeFollowing = false
+
+[node name="Biscuit" parent="Actors" unique_id=70398796 instance=ExtResource("15_emmi")]
+visible = false
+position = Vector2(10000, 10000)
 
 [node name="Collisions" type="Node2D" parent="." unique_id=1269789687]
 

@@ -64,9 +64,6 @@ public partial class WaveController : Node2D
 	[Export]
 	public bool InteractWithEmmiAfterBoss { get; set; }
 
-	[Export]
-	public PackedScene EmmiScene { get; set; } = null!;
-
 	[Export(PropertyHint.Range, "1,200,1")]
 	public float EmmiInteractionRange { get; set; } = 48.0f;
 
@@ -137,6 +134,7 @@ public partial class WaveController : Node2D
 	private bool _sayoriDialogueStarted;
 	private bool _sayoriDialogueCompleted;
 	private Node2D _emmi = null!;
+	private bool _emmiAvailable;
 	private bool _emmiDialogueStarted;
 
 	public int CurrentWave => Mathf.Max(1, _waveNumber);
@@ -185,11 +183,10 @@ public partial class WaveController : Node2D
 
 		if (InteractWithEmmiAfterBoss
 			&& (!SpawnFinalWaveBoss
-				|| EmmiScene == null
 				|| !float.IsFinite(EmmiInteractionRange)
 				|| EmmiInteractionRange <= 0.0f))
 		{
-			GD.PushError("WaveController requires a final boss, Emmi scene, and valid interaction range.");
+			GD.PushError("WaveController requires a final boss and valid Emmi interaction range.");
 			return;
 		}
 
@@ -219,6 +216,18 @@ public partial class WaveController : Node2D
 		_inventoryHud = GetTree().GetFirstNodeInGroup("inventory_hud") as InventoryHUD;
 		_player = GetTree().GetFirstNodeInGroup("player") as Player;
 		_actors = GetNode<Node2D>("Actors");
+		if (InteractWithEmmiAfterBoss)
+		{
+			_emmi = GetNodeOrNull<Node2D>("Actors/Biscuit")!;
+			if (_emmi == null)
+			{
+				GD.PushError("WaveController requires a preplaced Biscuit node under Actors.");
+				return;
+			}
+
+			_emmi.Visible = false;
+		}
+
 		foreach (Node actor in _actors.GetChildren())
 		{
 			Sprite2D canopy = actor.GetNodeOrNull<Sprite2D>("LeavesOverlay")!;
@@ -438,7 +447,7 @@ public partial class WaveController : Node2D
 			return;
 		}
 
-		if (InteractWithEmmiAfterBoss && _emmi != null)
+		if (InteractWithEmmiAfterBoss && _emmiAvailable)
 		{
 			if (!_emmiDialogueStarted
 				&& Input.IsActionJustPressed("interact")
@@ -672,7 +681,7 @@ public partial class WaveController : Node2D
 		if (InteractWithEmmiAfterBoss)
 		{
 			slime.Defeated += () => bossDefeatPosition = slime.GlobalPosition;
-			slime.TreeExiting += () => SpawnEmmiAt(bossDefeatPosition);
+			slime.TreeExiting += () => RevealEmmiAt(bossDefeatPosition);
 		}
 
 		_actors.AddChild(slime);
@@ -736,58 +745,24 @@ public partial class WaveController : Node2D
 		return false;
 	}
 
-	private void SpawnEmmiAt(Vector2 position)
+	private void RevealEmmiAt(Vector2 position)
 	{
-		if (_emmi != null || EmmiScene == null)
+		if (_emmiAvailable)
 		{
 			return;
 		}
 
-		_emmi = EmmiScene.Instantiate<Node2D>();
+		_emmi.GlobalPosition = position;
 		_emmi.Visible = true;
-		_actors.AddChild(_emmi);
-		_emmi.GlobalPosition = FindVisibleEmmiPosition(position);
 		Sprite2D emmiSprite = _emmi.GetNode<Sprite2D>("Sprite2D");
 		emmiSprite.Visible = true;
 		emmiSprite.ZAsRelative = false;
 		emmiSprite.ZIndex = 4096;
+		_emmiAvailable = true;
 		_inventoryHud?.SetObjectiveText(
-			"Aproxime-se da Biscuit e aperte E para conversar.",
+			"Aproxime-se da Biscuit.",
 			showOverlay: true
 		);
-	}
-
-	private Vector2 FindVisibleEmmiPosition(Vector2 origin)
-	{
-		Vector2[] offsets =
-		[
-			new(0.0f, 24.0f),
-			new(16.0f, 16.0f),
-			new(-16.0f, 16.0f),
-			new(24.0f, 0.0f),
-			new(-24.0f, 0.0f),
-			new(0.0f, 40.0f),
-			new(32.0f, 24.0f),
-			new(-32.0f, 24.0f),
-			new(0.0f, -24.0f),
-		];
-
-		foreach (Vector2 offset in offsets)
-		{
-			Vector2 candidate = origin + offset;
-			if (!SpawnBounds.HasPoint(candidate)
-				|| !IsInsideSpawnRegions(candidate)
-				|| IsUnderTreeCanopy(candidate)
-				|| IsSpawnBlocked(candidate)
-				|| _player.GlobalPosition.DistanceTo(candidate) < 16.0f)
-			{
-				continue;
-			}
-
-			return candidate;
-		}
-
-		return origin + new Vector2(0.0f, 24.0f);
 	}
 
 	private void SpawnCollectible(

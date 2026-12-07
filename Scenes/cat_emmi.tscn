@@ -1,12 +1,19 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://ctclv2h0dqkgt"]
 
-[ext_resource type="Texture2D" path="res://Sprites/Cats/Emmi/emmi-frame-0.png" id="1_frame_0"]
+[ext_resource type="Texture2D" uid="uid://kctq3mg4rgo4" path="res://Sprites/Cats/Emmi/emmi-frame-0.png" id="1_frame_0"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_emmi_down"]
 atlas = ExtResource("1_frame_0")
 region = Rect2(0, 0, 16, 16)
 
-[node name="cat_emmi" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mkerq"]
+size = Vector2(8, 12)
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="cat_emmi" type="CharacterBody2D" unique_id=729398388]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1142819512]
 texture = SubResource("AtlasTexture_emmi_down")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1249397887]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_mkerq")
