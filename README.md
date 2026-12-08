@@ -1,17 +1,28 @@
-# Mundo de Penny
+# Chrysalism
 
-Jogo 2D de aventura narrativa desenvolvido em Godot com C#. Explore os cenários, converse com personagens, colete itens e enfrente ondas de slimes.
+Chrysalism é um jogo 2D de aventura narrativa desenvolvido em Godot com C#. Explore os cenários, converse com personagens, colete itens, enfrente ondas de inimigos e participe de uma batalha contra o chefe.
+
+## Funcionalidades
+
+- História dividida em prólogo, exploração, combate e cena final.
+- Movimento, interação, ataque, dash e habilidade especial.
+- Sistema de saves com vários slots e retomada de progresso.
+- Ondas de inimigos, itens colecionáveis e encontros com chefes.
+- HUD com indicadores de vida, stamina, objetivos e progresso de coleção.
+- Controles adaptados para teclado e Android.
+- Ferramentas de desenvolvedor disponíveis em builds de depuração.
 
 ## Requisitos
 
-- Godot 4.7.2 com suporte a C#/.NET
-- .NET 8 SDK para desktop
-- .NET 9 SDK para compilações Android
+- Godot 4.7.2 com suporte a C#/.NET.
+- .NET 8 SDK para compilações desktop.
+- .NET 9 SDK para compilações Android.
 
 ## Como executar
 
-1. Abra `project.godot` no Godot 4.7.2 .NET.
-2. Execute o projeto com **F6** (ou **F5** para iniciar a cena principal).
+1. Abra o arquivo `project.godot` no Godot 4.7.2 com suporte a C#.
+2. Aguarde a geração dos assemblies C#.
+3. Execute a cena principal com **F5**, ou execute a cena aberta com **F6**.
 
 Para compilar os scripts C# pela linha de comando:
 
@@ -26,10 +37,18 @@ dotnet build "Mundo de Penny.csproj"
 | Mover | WASD ou setas |
 | Interagir | E |
 | Atacar | J |
+| Habilidade especial | K |
 | Dash | Shift |
+| Mostrar objetivos | Tab |
 | Pausar/voltar | Esc |
 
+No Android, o jogo exibe automaticamente controles de toque: joystick virtual, ataque, habilidade especial, pausa e objetivos.
+
+## Saves e progresso
+
 Ao escolher **Jogar**, os slots vazios aparecem como **+**: selecione um para criar um save e iniciar uma partida. Selecione um slot ocupado para continuar; use o **X** no canto superior direito do slot para apagá-lo. O progresso é salvo automaticamente durante o jogo, ao trocar de cena e antes de voltar ao menu ou sair. Continuar restaura a cena, posição e vida do jogador, além dos itens fixos já coletados nela. As ondas comuns recomeçam do início ao continuar uma cena com combate; um checkpoint ativo retoma a luta contra o chefe, e após derrotá-lo o jogo retoma a interação com Emmi.
+
+## Menus
 
 Durante o jogo, **Esc** abre ou fecha a pausa. O menu de pausa oferece **Opções**, **Menu principal** e **Sair**. Em **Opções**, ajuste volume e tela cheia. No menu principal, **Esc** fecha as telas de opções/créditos.
 
@@ -40,8 +59,9 @@ O menu principal oferece **Jogar**, **Opções** e **Sair**. Em **Opções**, é
 ## Conteúdo
 
 - Prólogo, diálogos e cenas de exploração.
-- Combate com projéteis, dash, slimes e itens colecionáveis.
-- Ondas de inimigos em `outside` e `outside_dark`, com 8 itens distribuídos em 3 ondas por fase; a área escura inclui estrelas e um chefe.
+- Combate com ataques corpo a corpo, projéteis, dash e habilidade especial carregada por acertos.
+- Ondas de inimigos em `outside` e `outside_dark`, com itens colecionáveis distribuídos entre as fases.
+- Área escura com estrelas e o chefe Kenopsia.
 - Encontro com Emmi após o chefe, cena final e tela de créditos. Nos créditos, Espaço, Enter ou Esc retorna ao menu principal.
 
 ## Música
