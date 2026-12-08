@@ -16,9 +16,12 @@
 [ext_resource type="PackedScene" uid="uid://spv4a2ltn080" path="res://Scenes/slime.tscn" id="14_slime"]
 [ext_resource type="PackedScene" uid="uid://ctclv2h0dqkgt" path="res://Scenes/cat_emmi.tscn" id="15_emmi"]
 [ext_resource type="Texture2D" uid="uid://ohcm3o8tem2f" path="res://Sprites/Etc/fonte_dark.png" id="15_yxv3p"]
+[ext_resource type="PackedScene" uid="uid://bypq26btfi0gn" path="res://Scenes/kenopsia.tscn" id="16_7i0u8"]
 [ext_resource type="PackedScene" uid="uid://cytdhaunukmrv" path="res://Scenes/dialogue_ui.tscn" id="16_dialogue_ui"]
 [ext_resource type="Resource" uid="uid://djdbclqgx6v8d" path="res://Scenes/outside_dark_emmi_dialogue.tres" id="17_emmi_dialogue"]
 [ext_resource type="Texture2D" uid="uid://mmmjvxl2x47y" path="res://Sprites/Penny/Portrait.png" id="19_m2ri6"]
+[ext_resource type="PackedScene" uid="uid://07h45fevnkak" path="res://Scenes/morcego.tscn" id="20_bat"]
+[ext_resource type="PackedScene" uid="uid://dw502jmb4lnfk" path="res://Scenes/minhoca.tscn" id="21_worm"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_star_damage"]
 resource_local_to_scene = true
@@ -54,6 +57,8 @@ size = Vector2(1286, 41.5)
 [node name="outside dark" type="Node2D" unique_id=1970743569]
 script = ExtResource("13_wave_controller")
 SlimeScene = ExtResource("14_slime")
+BatScene = ExtResource("20_bat")
+WormScene = ExtResource("21_worm")
 CollectibleScene = ExtResource("9_collectible")
 CollectibleTexturesByEffect = Array[AtlasTexture]([SubResource("AtlasTexture_star_damage"), SubResource("AtlasTexture_star_speed"), SubResource("AtlasTexture_star_health"), SubResource("AtlasTexture_star_slowdown"), SubResource("AtlasTexture_star_rainbow")])
 OutsideMusicPath = "res://Music/Letting Go Main.wav"
@@ -240,6 +245,7 @@ CameraLimits = Rect2(-576, -448, 1152, 896)
 [node name="Cat_rubi" parent="Actors" unique_id=298740252 instance=ExtResource("7_cat_rubi")]
 position = Vector2(-14, -270)
 WaitForDialogueBeforeFollowing = false
+FetchItemsForPlayer = false
 
 [node name="cat_sayori" parent="Actors" unique_id=760190840 instance=ExtResource("8_cat_sayori")]
 position = Vector2(14, -280)
@@ -248,6 +254,10 @@ WaitForDialogueBeforeFollowing = false
 [node name="Biscuit" parent="Actors" unique_id=70398796 instance=ExtResource("15_emmi")]
 visible = false
 position = Vector2(10000, 10000)
+
+[node name="Kenopsia" parent="Actors" unique_id=1441404191 instance=ExtResource("16_7i0u8")]
+position = Vector2(92, -468)
+scale = Vector2(0.5, 0.5)
 
 [node name="Collisions" type="Node2D" parent="." unique_id=1269789687]
 

@@ -66,6 +66,14 @@ public partial class Projectile : Area2D
 		{
 			slime.TakeDamage(Damage, Direction);
 		}
+		else if (body is BatEnemy bat)
+		{
+			bat.TakeDamage(Damage, Direction);
+		}
+		else if (body is WormEnemy worm)
+		{
+			worm.TakeDamage(Damage, Direction);
+		}
 
 		QueueFree();
 	}

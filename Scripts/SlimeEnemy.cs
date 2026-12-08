@@ -49,6 +49,9 @@ public partial class SlimeEnemy : CharacterBody2D
 	[Export(PropertyHint.Range, "1,20,1")]
 	public int MaxHealth { get; set; } = 2;
 
+	[Export(PropertyHint.Range, "1,10,1")]
+	public int AttackDamage { get; set; } = 1;
+
 	[Export(PropertyHint.Range, "0,8,1")]
 	public int AttackHitFrame { get; set; } = 2;
 
@@ -70,6 +73,8 @@ public partial class SlimeEnemy : CharacterBody2D
 	private bool _isDefeated;
 	private readonly RandomNumberGenerator _random = new();
 
+	public bool IsDefeated => _isDefeated;
+
 	public override void _EnterTree()
 	{
 		AddToGroup("enemies");
@@ -78,6 +83,7 @@ public partial class SlimeEnemy : CharacterBody2D
 	public override void _Ready()
 	{
 		if (MaxHealth < 1
+			|| AttackDamage < 1
 			|| DetectionRange < 0.0f
 			|| LoseRange <= DetectionRange
 			|| ItemDetectionRange <= 0.0f
@@ -417,7 +423,7 @@ public partial class SlimeEnemy : CharacterBody2D
 			return;
 		}
 
-		health.TakeDamage();
+		health.TakeDamage(AttackDamage);
 	}
 
 	private void OnAnimationFinished()

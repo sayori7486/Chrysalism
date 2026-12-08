@@ -18,6 +18,7 @@
 [ext_resource type="Script" uid="uid://cfm6cnyrg7fxw" path="res://Scripts/WaveController.cs" id="14_outside_controller"]
 [ext_resource type="PackedScene" path="res://Scenes/tree_leaves_overlay.tscn" id="15_tree_leaves"]
 [ext_resource type="Script" uid="uid://dd5c68h7xeycs" path="res://Scripts/ControlsTutorial.cs" id="16_controls_tutorial"]
+[ext_resource type="PackedScene" uid="uid://dw502jmb4lnfk" path="res://Scenes/minhoca.tscn" id="17_worm"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sjyhx"]
 resource_local_to_scene = true
@@ -56,6 +57,7 @@ radius = 38.013157
 [node name="Outside" type="Node2D" unique_id=477998527]
 script = ExtResource("14_outside_controller")
 SlimeScene = ExtResource("13_l7a3p")
+WormScene = ExtResource("17_worm")
 CollectibleScene = ExtResource("2_hhqqv")
 CollectibleTexturesByEffect = Array[AtlasTexture]([SubResource("AtlasTexture_sjyhx"), SubResource("AtlasTexture_e2imq"), SubResource("AtlasTexture_684ki"), SubResource("AtlasTexture_r20i3"), SubResource("AtlasTexture_ymkd4")])
 

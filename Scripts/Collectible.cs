@@ -57,6 +57,9 @@ public partial class Collectible : StaticBody2D
 	private Area2D _pickupArea = null!;
 	private CollectibleTracker _tracker = null!;
 	private bool _playerInRange;
+	private bool _isBeingCarried;
+
+	public bool IsBeingCarried => _isBeingCarried;
 
 	public override void _EnterTree()
 	{
@@ -114,24 +117,52 @@ public partial class Collectible : StaticBody2D
 
 	public override void _Process(double delta)
 	{
-		if (_playerInRange && Input.IsActionJustPressed("interact"))
+		if (!_isBeingCarried && _playerInRange && Input.IsActionJustPressed("interact"))
 		{
 			if (CountsTowardObjective)
 			{
 				_tracker.Collect(this);
+				QueueFree();
+				return;
 			}
-			else if (GetTree().GetFirstNodeInGroup("player") is Player player)
-			{
-				player.ApplyCollectibleEffect(Effect, EffectDurationSeconds);
-			}
-			else
+
+			if (GetTree().GetFirstNodeInGroup("player") is not Player player)
 			{
 				GD.PushError("Player was not found while collecting a test item.");
 				return;
 			}
 
-			QueueFree();
+			DeliverToPlayer(player);
 		}
+	}
+
+	public bool TryPickUpByCat()
+	{
+		if (_isBeingCarried || IsQueuedForDeletion())
+		{
+			return false;
+		}
+
+		_isBeingCarried = true;
+		_playerInRange = false;
+		_pickupArea.SetDeferred("monitoring", false);
+		_pickupArea.SetDeferred("monitorable", false);
+		CollisionLayer = 0;
+		return true;
+	}
+
+	public void DeliverToPlayer(Player player)
+	{
+		if (CountsTowardObjective)
+		{
+			_tracker.Collect(this);
+		}
+		else
+		{
+			player.ApplyCollectibleEffect(Effect, EffectDurationSeconds);
+		}
+
+		QueueFree();
 	}
 
 	public void ConvertToSlowdown()

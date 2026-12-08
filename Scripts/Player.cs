@@ -285,7 +285,8 @@ public partial class Player : CharacterBody2D
 		Vector2 direction = GetMovementDirection();
 		if (!_isAttacking
 			&& _dashInputBufferRemaining > 0.0f
-			&& _stamina > 0.0f)
+			&& _stamina >= DashStaminaCost
+			&& !_isRecoveringStamina)
 		{
 			StartDash(direction);
 			MoveDuringDash(deltaSeconds);

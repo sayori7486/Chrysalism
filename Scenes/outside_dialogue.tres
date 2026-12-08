@@ -80,6 +80,17 @@ Text = "Entendido! É o certo a se fazer!"
 IsPlayer = true
 metadata/_custom_type_script = "uid://bap6dlhby013p"
 
+[sub_resource type="Resource" id="Resource_kx6ed"]
+script = ExtResource("2_line")
+Speaker = "Mr. Pickles"
+Text = "Vamos! Irei te ajudar pegando alguns itens."
+Portrait = ExtResource("2_j8yda")
+UseCustomPortraitPosition = true
+PortraitPosition = Vector2(-5, -30)
+UseCustomPortraitScale = true
+PortraitScale = Vector2(0.015, 0.015)
+metadata/_custom_type_script = "uid://bap6dlhby013p"
+
 [resource]
 script = ExtResource("1_sequence")
-Lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5"), SubResource("Line_6"), SubResource("Line_7"), SubResource("Line_8")])
+Lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4"), SubResource("Line_5"), SubResource("Line_6"), SubResource("Line_7"), SubResource("Line_8"), SubResource("Resource_kx6ed")])

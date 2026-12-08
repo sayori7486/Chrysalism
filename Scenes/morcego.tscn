@@ -1,0 +1,115 @@
+[gd_scene format=3 uid="uid://07h45fevnkak"]
+
+[ext_resource type="Texture2D" uid="uid://icifrgvqh2s7" path="res://Sprites/Inimigos/morcego.png" id="1_fxw2v"]
+[ext_resource type="Script" uid="uid://cwfidqfa4fcb5" path="res://Scripts/BatEnemy.cs" id="2_bat_enemy"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rmxlg"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6o24g"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tf50r"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rh663"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mki4t"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ndfp5"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sc7bm"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8yey3"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0hqfs"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_galei"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_67ij7"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7yayg"]
+atlas = ExtResource("1_fxw2v")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mkerq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rmxlg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6o24g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tf50r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rh663")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mki4t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ndfp5")
+}],
+"loop": 1,
+"name": &"walk_left",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sc7bm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8yey3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0hqfs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_galei")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_67ij7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7yayg")
+}],
+"loop": 1,
+"name": &"walk_right",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mkerq"]
+size = Vector2(13.5, 9)
+
+[node name="morcego" type="CharacterBody2D" unique_id=1316003540]
+script = ExtResource("2_bat_enemy")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1551468277]
+sprite_frames = SubResource("SpriteFrames_mkerq")
+animation = &"walk_right"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1541904707]
+position = Vector2(1.25, 2.5)
+shape = SubResource("RectangleShape2D_mkerq")

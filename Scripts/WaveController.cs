@@ -21,15 +21,28 @@ public partial class WaveController : Node2D
 	private const float PlayerSpawnClearance = 110.0f;
 	private const float SpawnRetryDelay = 0.5f;
 	private const int SpawnAttemptsPerEntity = 100;
-	private static readonly int[] SlimesPerWave = [3, 5, 7];
+	private static readonly int[] EnemiesPerWave = [3, 5, 7];
+	private static readonly int[] SlimesPerWaveWithBats = [3, 3, 4];
+	private static readonly int[] BatsPerWave = [0, 2, 4];
+	private static readonly int[] WormsPerWave = [0, 4, 4];
+	private static readonly int[] OutsideDarkSlimesPerWave = [3, 3, 4];
+	private static readonly int[] OutsideDarkBatsPerWave = [2, 3, 5];
+	private static readonly int[] OutsideDarkWormsPerWave = [1, 2, 3];
 	private static readonly int[] ItemsPerWave = [3, 3, 2];
 	private static readonly Vector2 CastleDoorPosition = new(0.0f, -300.0f);
 	private static readonly Vector2 CastleExitPosition = new(0.0f, 403.0f);
+	private static readonly Vector2 SayoriFollowStartPosition = new(0.0f, -310.0f);
 	private static int _debugRequestedWave;
 	private static bool _debugStartBossOnNextLoad;
 
 	[Export]
 	public PackedScene SlimeScene { get; set; } = null!;
+
+	[Export]
+	public PackedScene BatScene { get; set; } = null!;
+
+	[Export]
+	public PackedScene WormScene { get; set; } = null!;
 
 	[Export]
 	public PackedScene CollectibleScene { get; set; } = null!;
@@ -76,8 +89,20 @@ public partial class WaveController : Node2D
 	[Export(PropertyHint.Range, "0,7,1")]
 	public int EnhancedSlimeCountPerWave { get; set; }
 
+	[Export(PropertyHint.Range, "0,7,1")]
+	public int EnhancedBatCountPerWave { get; set; }
+
+	[Export(PropertyHint.Range, "0,20,1")]
+	public int EnhancedBatHealthBonus { get; set; } = 1;
+
+	[Export(PropertyHint.Range, "1.0,2.0,0.05")]
+	public float EnhancedBatScale { get; set; } = 1.15f;
+
 	[Export(PropertyHint.Range, "0,20,1")]
 	public int EnhancedSlimeHealthBonus { get; set; } = 1;
+
+	[Export(PropertyHint.Range, "0,20,1")]
+	public int EnhancedEnemyDamageBonus { get; set; } = 1;
 
 	[Export(PropertyHint.Range, "1.0,2.0,0.05")]
 	public float EnhancedSlimeScale { get; set; } = 1.15f;
@@ -116,7 +141,7 @@ public partial class WaveController : Node2D
 	private readonly RandomNumberGenerator _random = new();
 	private readonly List<Collectible.EffectType> _effectBag = new();
 	private readonly List<Sprite2D> _treeCanopies = new();
-	private int _remainingSlimes;
+	private int _remainingEnemies;
 	private int _remainingItems;
 	private int _waveNumber;
 	private float _waveDelayRemaining;
@@ -158,7 +183,12 @@ public partial class WaveController : Node2D
 			|| (PlayOutsideMusic && string.IsNullOrWhiteSpace(OutsideMusicPath))
 			|| string.IsNullOrWhiteSpace(WaveCollectibleLabel)
 			|| EnhancedSlimeCountPerWave < 0
+			|| EnhancedBatCountPerWave < 0
+			|| EnhancedBatHealthBonus < 0
+			|| !float.IsFinite(EnhancedBatScale)
+			|| EnhancedBatScale <= 0.0f
 			|| EnhancedSlimeHealthBonus < 0
+			|| EnhancedEnemyDamageBonus < 0
 			|| !float.IsFinite(EnhancedSlimeScale)
 			|| EnhancedSlimeScale <= 0.0f
 			|| (SpawnFinalWaveBoss
@@ -308,8 +338,8 @@ public partial class WaveController : Node2D
 				return;
 			}
 
-			_waveNumber = SlimesPerWave.Length;
-			_remainingSlimes = 1;
+			_waveNumber = EnemiesPerWave.Length;
+			_remainingEnemies = 1;
 			_remainingItems = 0;
 			_waveActive = true;
 			_inventoryHud?.SetObjectiveText("Chefe final de teste. Derrote-o.", showOverlay: false);
@@ -352,7 +382,7 @@ public partial class WaveController : Node2D
 			return;
 		}
 
-		if (waveNumber < 1 || waveNumber > SlimesPerWave.Length)
+		if (waveNumber < 1 || waveNumber > EnemiesPerWave.Length)
 		{
 			GD.PushError($"Invalid debug wave number: {waveNumber}.");
 			return;
@@ -510,6 +540,8 @@ public partial class WaveController : Node2D
 		}
 
 		_sayoriDialogueCompleted = true;
+		_sayoriCat.GlobalPosition = SayoriFollowStartPosition;
+		_sayoriCat.Velocity = Vector2.Zero;
 		_inventoryHud?.SetObjectiveText(
 			"Vá até a parte de baixo do castelo e aperte E para sair.",
 			showOverlay: true
@@ -567,14 +599,14 @@ public partial class WaveController : Node2D
 		}
 	}
 
-	private void OnSlimeDefeated()
+	private void OnEnemyDefeated()
 	{
-		if (!_waveActive || _remainingSlimes <= 0)
+		if (!_waveActive || _remainingEnemies <= 0)
 		{
 			return;
 		}
 
-		_remainingSlimes--;
+		_remainingEnemies--;
 		CheckWaveCompletion();
 	}
 
@@ -591,23 +623,48 @@ public partial class WaveController : Node2D
 
 	private void StartNextWave()
 	{
-		if (_waveNumber >= SlimesPerWave.Length)
+		if (_waveNumber >= EnemiesPerWave.Length)
 		{
 			GD.PushError("WaveController attempted to start a wave past the final wave.");
 			return;
 		}
 
-		int slimeCount = SlimesPerWave[_waveNumber];
+		bool spawnBats = BatScene != null;
+		bool spawnWorms = WormScene != null;
+		bool useOutsideDarkComposition = spawnBats && spawnWorms;
+		int batCount = spawnBats
+			? (useOutsideDarkComposition
+				? OutsideDarkBatsPerWave[_waveNumber]
+				: BatsPerWave[_waveNumber])
+			: 0;
+		int wormCount = spawnWorms
+			? (useOutsideDarkComposition
+				? OutsideDarkWormsPerWave[_waveNumber]
+				: WormsPerWave[_waveNumber])
+			: 0;
+		int slimeCount = spawnBats
+			? (useOutsideDarkComposition
+				? OutsideDarkSlimesPerWave[_waveNumber]
+				: SlimesPerWaveWithBats[_waveNumber])
+			: EnemiesPerWave[_waveNumber];
+		int baseEnemyCount = slimeCount + batCount;
+		int enemyCount = baseEnemyCount + wormCount;
 		int itemCount = ItemsPerWave[_waveNumber];
 		int nextWaveNumber = _waveNumber + 1;
 		bool finalBossWave = SpawnFinalWaveBoss
-			&& nextWaveNumber == SlimesPerWave.Length;
-		int regularSlimeCount = slimeCount - (finalBossWave ? 1 : 0);
-		int spawnPositionCount = regularSlimeCount + itemCount;
+			&& nextWaveNumber == EnemiesPerWave.Length;
+		int regularEnemyCount = enemyCount - (finalBossWave ? 1 : 0);
+		int regularBatCount = batCount < regularEnemyCount
+			? batCount
+			: regularEnemyCount;
+		int remainingAfterBats = regularEnemyCount - regularBatCount;
+		int regularWormCount = wormCount;
+		int regularSlimeCount = remainingAfterBats - regularWormCount;
+		int spawnPositionCount = regularEnemyCount + itemCount;
 		if (!TryGetSpawnPositions(
 			spawnPositionCount,
 			out List<Vector2> positions,
-			regularSlimeCount
+			regularEnemyCount
 		))
 		{
 			if (!_spawnFailureReported)
@@ -623,15 +680,15 @@ public partial class WaveController : Node2D
 
 		_spawnFailureReported = false;
 		_waveNumber = nextWaveNumber;
-		_remainingSlimes = regularSlimeCount;
+		_remainingEnemies = regularEnemyCount;
 		_remainingItems = itemCount;
 		_finalBossWaitingForWaveClear = finalBossWave;
 		_finalBossSpawnPending = false;
 		_rainbowSpawnedThisWave = false;
 		_waveActive = true;
 		string objectiveText = finalBossWave
-			? $"Onda {_waveNumber}/3: derrote os slimes e colete {WaveCollectibleLabel} para revelar o chefe."
-			: $"Onda {_waveNumber}/3: derrote os slimes e colete {WaveCollectibleLabel}.";
+			? $"Onda {_waveNumber}/3: derrote os inimigos e colete {WaveCollectibleLabel} para revelar o chefe."
+			: $"Onda {_waveNumber}/3: derrote os inimigos e colete {WaveCollectibleLabel}.";
 		_inventoryHud?.SetObjectiveText(objectiveText, showOverlay: false);
 
 		for (int i = 0; i < regularSlimeCount; i++)
@@ -639,11 +696,24 @@ public partial class WaveController : Node2D
 			SpawnSlime(positions[i], i < EnhancedSlimeCountPerWave);
 		}
 
+		for (int i = 0; i < regularBatCount; i++)
+		{
+			SpawnBat(
+				positions[regularSlimeCount + i],
+				i < EnhancedBatCountPerWave
+			);
+		}
+
+		for (int i = 0; i < regularWormCount; i++)
+		{
+			SpawnWorm(positions[regularSlimeCount + regularBatCount + i]);
+		}
+
 		for (int i = 0; i < itemCount; i++)
 		{
 			Collectible.EffectType effect = GetNextEffect();
 			SpawnCollectible(
-				positions[regularSlimeCount + i],
+				positions[regularEnemyCount + i],
 				effect
 			);
 		}
@@ -656,11 +726,35 @@ public partial class WaveController : Node2D
 		if (enhanced)
 		{
 			slime.MaxHealth += EnhancedSlimeHealthBonus;
+			slime.AttackDamage += EnhancedEnemyDamageBonus;
 			slime.Scale = Vector2.One * EnhancedSlimeScale;
 		}
 
-		slime.Defeated += OnSlimeDefeated;
+		slime.Defeated += OnEnemyDefeated;
 		_actors.AddChild(slime);
+	}
+
+	private void SpawnBat(Vector2 position, bool enhanced)
+	{
+		BatEnemy bat = BatScene.Instantiate<BatEnemy>();
+		bat.Position = position;
+		if (enhanced)
+		{
+			bat.MaxHealth += EnhancedBatHealthBonus;
+			bat.AttackDamage += EnhancedEnemyDamageBonus;
+			bat.Scale = Vector2.One * EnhancedBatScale;
+		}
+
+		bat.Defeated += OnEnemyDefeated;
+		_actors.AddChild(bat);
+	}
+
+	private void SpawnWorm(Vector2 position)
+	{
+		WormEnemy worm = WormScene.Instantiate<WormEnemy>();
+		worm.Position = position;
+		worm.Defeated += OnEnemyDefeated;
+		_actors.AddChild(worm);
 	}
 
 	private void SpawnFinalBoss(Vector2 position)
@@ -676,7 +770,7 @@ public partial class WaveController : Node2D
 		slime.KnockbackSpeed = FinalBossKnockbackSpeed;
 		slime.KnockbackDurationSeconds = FinalBossKnockbackDurationSeconds;
 		slime.Scale = Vector2.One * FinalBossScale;
-		slime.Defeated += OnSlimeDefeated;
+		slime.Defeated += OnEnemyDefeated;
 		Vector2 bossDefeatPosition = position;
 		if (InteractWithEmmiAfterBoss)
 		{
@@ -712,7 +806,7 @@ public partial class WaveController : Node2D
 
 		_spawnFailureReported = false;
 		_finalBossSpawnPending = false;
-		_remainingSlimes = 1;
+		_remainingEnemies = 1;
 		_inventoryHud?.SetObjectiveText("O chefe final apareceu! Derrote-o.", showOverlay: false);
 		SpawnFinalBoss(position);
 	}
@@ -927,7 +1021,7 @@ public partial class WaveController : Node2D
 
 	private void CheckWaveCompletion()
 	{
-		if (!_waveActive || _remainingSlimes > 0 || _remainingItems > 0)
+		if (!_waveActive || _remainingEnemies > 0 || _remainingItems > 0)
 		{
 			return;
 		}
@@ -941,7 +1035,7 @@ public partial class WaveController : Node2D
 		}
 
 		_waveActive = false;
-		if (_waveNumber == SlimesPerWave.Length)
+		if (_waveNumber == EnemiesPerWave.Length)
 		{
 			_wavesComplete = true;
 			_inventoryHud?.SetObjectiveText(WavesCompleteObjectiveText, showOverlay: true);

@@ -15,6 +15,7 @@
 [ext_resource type="Resource" uid="uid://ciijxvs8tynph" path="res://Scenes/castle_sayori_dialogue.tres" id="13_sayori_dialogue"]
 [ext_resource type="Texture2D" uid="uid://mmmjvxl2x47y" path="res://Sprites/Penny/Portrait.png" id="14_player_portrait"]
 [ext_resource type="PackedScene" uid="uid://d315th12135vw" path="res://Scenes/cat_sayori.tscn" id="15_cat_sayori"]
+[ext_resource type="PackedScene" uid="uid://07h45fevnkak" path="res://Scenes/morcego.tscn" id="16_bat"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bow_damage"]
 resource_local_to_scene = true
@@ -44,6 +45,7 @@ region = Rect2(80, 0, 16, 16)
 [node name="castle" type="Node2D" unique_id=1447868046]
 script = ExtResource("9_wave_controller")
 SlimeScene = ExtResource("8_slime")
+BatScene = ExtResource("16_bat")
 CollectibleScene = ExtResource("6_collectible")
 CollectibleTexturesByEffect = Array[AtlasTexture]([SubResource("AtlasTexture_bow_damage"), SubResource("AtlasTexture_bow_speed"), SubResource("AtlasTexture_bow_health"), SubResource("AtlasTexture_bow_slowdown"), SubResource("AtlasTexture_bow_rainbow")])
 SpawnRegions = Array[Rect2]([Rect2(-484, -51, 968, 71), Rect2(-37, -340, 74, 745)])
@@ -52,6 +54,9 @@ TransitionToCastleOnCompletion = false
 WavesCompleteObjectiveText = "Vá até Sayori e aperte E para conversar."
 InteractWithSayoriAfterWaves = true
 EnhancedSlimeCountPerWave = 1
+EnhancedBatCountPerWave = 1
+metadata/_edit_vertical_guides_ = [-69.0]
+metadata/_edit_horizontal_guides_ = [-310.0]
 
 [node name="SceneFadeIn" parent="." unique_id=1371877199 instance=ExtResource("4_fade_in")]
 
@@ -63,7 +68,7 @@ script = ExtResource("10_collectible_tracker")
 
 [node name="InventoryHUD" type="CanvasLayer" parent="." unique_id=1218935029]
 script = ExtResource("11_inventory_hud")
-ObjectiveText = "Derrote os slimes e colete os laços."
+ObjectiveText = "Derrote os inimigos e colete os laços."
 
 [node name="DialogueUI" parent="." unique_id=263649132 instance=ExtResource("12_dialogue_ui")]
 Dialogue = ExtResource("13_sayori_dialogue")
@@ -87,7 +92,7 @@ position = Vector2(-14, 404)
 WaitForDialogueBeforeFollowing = false
 
 [node name="cat_sayori" parent="Actors" unique_id=1924441376 instance=ExtResource("15_cat_sayori")]
-position = Vector2(0, -312)
+position = Vector2(-1, -341)
 FollowDistance = 16.0
 
 [node name="HealthHUD" parent="." unique_id=33797915 instance=ExtResource("3_health_hud")]
@@ -130,7 +135,7 @@ position = Vector2(562, 248)
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/Wall6" unique_id=1376512536]
 polygon = PackedVector2Array(-452, -440, -449, -440, -449, -413, -447, -413, -447, -376, -453, -376, -453, -413, -452, -413)
 
-[node name="Wall7" type="StaticBody2D" parent="Collisions" unique_id=1536333421 groups=["cat_ignored_collisions"]]
+[node name="Wall7" type="StaticBody2D" parent="Collisions" unique_id=1536333421 groups=["cat_ignored_collisions", "cat_ignore_throne"]]
 position = Vector2(562, 248)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collisions/Wall7" unique_id=582182452]
