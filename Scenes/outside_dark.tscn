@@ -123,7 +123,7 @@ y_sort_enabled = true
 [node name="FonteDark" type="AnimatedSprite2D" parent="Actors" unique_id=2087872714]
 position = Vector2(1, -5)
 sprite_frames = SubResource("SpriteFrames_mkerq")
-frame_progress = 0.33664376
+frame_progress = 0.40137374
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Actors/FonteDark" unique_id=1815418455]
 position = Vector2(604.1387, -65.27736)

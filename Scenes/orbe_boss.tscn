@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dnlugeexlogyr"]
 
-[ext_resource type="Script" path="res://Scripts/BossOrb.cs" id="boss_orb_script"]
 [ext_resource type="Texture2D" uid="uid://i2vgdd2rnlww" path="res://Sprites/Boss/orb+horizontal.png" id="1_lejia"]
 [ext_resource type="Texture2D" uid="uid://dpk86fxffgnft" path="res://Sprites/Boss/orb+vertical.png" id="2_oc54v"]
+[ext_resource type="Script" uid="uid://xhilh4se87fs" path="res://Scripts/BossOrb.cs" id="boss_orb_script"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a441p"]
 atlas = ExtResource("1_lejia")
@@ -128,11 +128,10 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_boss_orb"]
-radius = 24.0
+radius = 14.0
 
 [node name="orbe_boss" type="Area2D" unique_id=484055393]
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("boss_orb_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=845806442]
@@ -140,5 +139,5 @@ scale = Vector2(0.25, 0.25)
 sprite_frames = SubResource("SpriteFrames_mkerq")
 animation = &"normal"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=177196185]
 shape = SubResource("CircleShape2D_boss_orb")

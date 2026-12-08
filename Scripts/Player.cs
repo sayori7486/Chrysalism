@@ -17,6 +17,7 @@ public partial class Player : CharacterBody2D
 	private const float UltimateAttackHalfWidth = 22.0f;
 	private const float UltimateHorizontalSpriteOffset = 46.0f;
 	private const float UltimateVerticalSpriteOffset = 6.0f;
+	private const float BossArenaCameraMinimumY = -550.0f;
 
 	[Signal]
 	public delegate void StaminaChangedEventHandler(float currentStamina);
@@ -83,6 +84,7 @@ public partial class Player : CharacterBody2D
 	private bool _bossCameraAdjusted;
 	private Vector2 _cameraZoomBeforeBoss;
 	private Vector2 _cameraOffsetBeforeBoss;
+	private int _cameraLimitTopBeforeBoss;
 
 	public float Stamina => _stamina;
 	public int UltimateHitCharge => _ultimateHitCharge;
@@ -149,6 +151,7 @@ public partial class Player : CharacterBody2D
 		_camera.TopLevel = false;
 		_camera.Zoom = _cameraZoomBeforeBoss;
 		_camera.Offset = _cameraOffsetBeforeBoss;
+		_camera.LimitTop = _cameraLimitTopBeforeBoss;
 		_camera.MakeCurrent();
 		_bossCameraAdjusted = false;
 	}
@@ -169,10 +172,14 @@ public partial class Player : CharacterBody2D
 		{
 			_cameraZoomBeforeBoss = _camera.Zoom;
 			_cameraOffsetBeforeBoss = _camera.Offset;
+			_cameraLimitTopBeforeBoss = _camera.LimitTop;
 		}
 
 		_camera.TopLevel = false;
 		_camera.Zoom = new Vector2(zoom, zoom);
+		_camera.LimitTop = Mathf.RoundToInt(
+			BossArenaCameraMinimumY - GetViewportRect().Size.Y / (2.0f * zoom)
+		);
 		_camera.MakeCurrent();
 		_bossCameraAdjusted = true;
 		PlayBossAppearanceEffect();
