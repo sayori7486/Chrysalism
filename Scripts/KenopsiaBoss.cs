@@ -119,6 +119,12 @@ public partial class KenopsiaBoss : CharacterBody2D
 		_currentHealth = health;
 		MaxHealth = health;
 		_isActive = true;
+
+		PlayerHealth playerHealth = GetTree().GetFirstNodeInGroup("player_health") as PlayerHealth;
+		if (playerHealth != null)
+		{
+			playerHealth.RestoreHealth(playerHealth.MaxHealth, playerHealth.MaxHealth);
+		}
 		Visible = true;
 		CollisionLayer = 4;
 		SetCollisionShapesDisabled(false);
@@ -223,9 +229,12 @@ public partial class KenopsiaBoss : CharacterBody2D
 		_isAttacking = false;
 		_attackCooldownRemaining = AttackCooldownSeconds;
 		_sprite.Play("default");
+		_sprite.Visible = true;
+		Visible = true;
 		if (_sprite2 != null)
 		{
 			_sprite2.Play("default");
+			_sprite2.Visible = true;
 		}
 	}
 

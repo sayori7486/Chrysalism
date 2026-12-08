@@ -73,7 +73,7 @@ public partial class WaveController : Node2D
 	public bool TransitionToCastleOnCompletion { get; set; } = true;
 
 	[Export]
-	public string WavesCompleteObjectiveText { get; set; } = "V├í para o castelo.";
+	public string WavesCompleteObjectiveText { get; set; } = "Vá├í para o castelo.";
 
 	[Export]
 	public string WaveCollectibleLabel { get; set; } = "os itens";
@@ -585,7 +585,7 @@ public partial class WaveController : Node2D
 		_sayoriCat.GlobalPosition = SayoriFollowStartPosition;
 		_sayoriCat.Velocity = Vector2.Zero;
 		_inventoryHud?.SetObjectiveText(
-			"V├í at├® a parte de baixo do castelo e aperte E para sair.",
+			"Vá até a parte de baixo do castelo e aperte E para sair.",
 			showOverlay: true
 		);
 	}
@@ -1190,3 +1190,6 @@ public partial class WaveController : Node2D
 		}
 	}
 }
+
+
+

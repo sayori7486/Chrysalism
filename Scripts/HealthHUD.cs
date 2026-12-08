@@ -9,6 +9,7 @@ public partial class HealthHUD : CanvasLayer
 	private AnimatedSprite2D _lifeStage = null!;
 	private Sprite2D _staminaSprite = null!;
 	private Sprite2D _staminaNoColorSprite = null!;
+	private ColorRect _ultimateGlow = null!;
 
 	public override void _Ready()
 	{
@@ -53,6 +54,10 @@ public partial class HealthHUD : CanvasLayer
 
 		player.StaminaChanged += UpdateStamina;
 		UpdateStamina(player.Stamina);
+
+		_ultimateGlow = GetNode<ColorRect>("UltimateGlow");
+		_ultimateGlow.Modulate = new Color(1.0f, 1.0f, 1.0f, 0.8f);
+		_ultimateGlow.Visible = false;
 	}
 
 	private void UpdateStamina(float currentStamina)
@@ -84,6 +89,14 @@ public partial class HealthHUD : CanvasLayer
 		if (_lifeStage.Animation != animation)
 		{
 			_lifeStage.Play(animation);
+		}
+	}
+
+	public void SetUltimateGlowVisible(bool show)
+	{
+		if (_ultimateGlow != null)
+		{
+			_ultimateGlow.Visible = show;
 		}
 	}
 }

@@ -8,8 +8,8 @@ public partial class WormOrb : Area2D
 	[Export(PropertyHint.Range, "1,10,1")]
 	public int Damage { get; set; } = 1;
 
-	[Export(PropertyHint.Range, "1,20,1")]
-	public float LifetimeSeconds { get; set; } = 8.0f;
+	[Export(PropertyHint.Range, "1,60,1")]
+	public float LifetimeSeconds { get; set; } = 20.0f;
 
 	private AnimatedSprite2D _sprite = null!;
 	private Vector2 _direction;
@@ -91,9 +91,14 @@ public partial class WormOrb : Area2D
 			return;
 		}
 
-		_spent = true;
+		if (body is StaticBody2D)
+		{
+			return;
+		}
+
 		if (body is Player || body.IsInGroup("player"))
 		{
+			_spent = true;
 			PlayerHealth health = GetTree().GetFirstNodeInGroup("player_health") as PlayerHealth;
 			if (health == null)
 			{
@@ -103,8 +108,8 @@ public partial class WormOrb : Area2D
 			{
 				health.TakeDamage(Damage);
 			}
-		}
 
-		QueueFree();
+			QueueFree();
+		}
 	}
 }

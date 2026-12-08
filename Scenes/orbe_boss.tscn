@@ -128,11 +128,13 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_boss_orb"]
-radius = 3.1622777
+radius = 1.5
 
 [node name="orbe_boss" type="Area2D" unique_id=484055393]
 collision_layer = 0
 script = ExtResource("boss_orb_script")
+ExplosionTriggerRadius = 28.0
+ExplosionDamageRadius = 33.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=845806442]
 scale = Vector2(0.25, 0.25)

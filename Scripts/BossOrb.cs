@@ -12,7 +12,7 @@ public partial class BossOrb : Area2D
 	public float ExplosionTriggerRadius { get; set; } = 48.0f;
 
 	[Export(PropertyHint.Range, "1,500,1")]
-	public float ExplosionDamageRadius { get; set; } = 64.0f;
+	public float ExplosionDamageRadius { get; set; } = 128.0f;
 
 	[Export(PropertyHint.Range, "1,20,1")]
 	public float LifetimeSeconds { get; set; } = 8.0f;

@@ -17,6 +17,7 @@ public partial class SaveManager : Node
 	public override void _EnterTree()
 	{
 		ProcessMode = ProcessModeEnum.Always;
+		AddToGroup("save_manager");
 		GetTree().SceneChanged += OnSceneChanged;
 	}
 
@@ -114,6 +115,16 @@ public partial class SaveManager : Node
 
 		_lastObservedScenePath = scenePath;
 		SaveCheckpoint(_activeSlot, scenePath);
+	}
+
+	public void SaveBossCheckpoint()
+	{
+		if (_activeSlot < 0)
+		{
+			return;
+		}
+
+		SaveCurrentCheckpoint();
 	}
 
 	public bool HasSave(int slot)

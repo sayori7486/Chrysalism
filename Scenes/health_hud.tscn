@@ -265,3 +265,9 @@ region_rect = Rect2(1863.55, 263.90677, 436.44995, 258.64798)
 position = Vector2(20.795134, 29.195616)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("5_n3jjj")
+
+[node name="UltimateGlow" type="ColorRect" parent="."]
+position = Vector2(50, 24)
+size = Vector2(32, 32)
+color = Color(1, 1, 1, 0.8)
+visible = false

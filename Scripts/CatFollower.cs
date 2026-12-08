@@ -272,7 +272,8 @@ public partial class CatFollower : CharacterBody2D
 		return GodotObject.IsInstanceValid(enemy)
 			&& !enemy.IsQueuedForDeletion()
 			&& (enemy is SlimeEnemy slime && !slime.IsDefeated
-				|| enemy is BatEnemy bat && !bat.IsDefeated);
+				|| enemy is BatEnemy bat && !bat.IsDefeated
+				|| enemy is WormEnemy worm && !worm.IsDefeated);
 	}
 
 	private void StartEnemyAttack(Vector2 direction)
@@ -358,6 +359,9 @@ public partial class CatFollower : CharacterBody2D
 				break;
 			case BatEnemy bat:
 				bat.TakeDamage(EnemyAttackDamage, knockbackDirection);
+				break;
+			case WormEnemy worm:
+				worm.TakeDamage(EnemyAttackDamage, knockbackDirection);
 				break;
 		}
 	}

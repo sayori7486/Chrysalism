@@ -774,7 +774,7 @@ BossOrbScene = ExtResource("boss_orb_scene")
 position = Vector2(-122.66669, -69)
 scale = Vector2(0.8722222, 0.87222224)
 sprite_frames = SubResource("SpriteFrames_mkerq")
-frame_progress = 0.3165812
+frame = 6
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518799491]
 position = Vector2(2, -95)

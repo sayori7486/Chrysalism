@@ -174,7 +174,8 @@ public partial class BatEnemy : CharacterBody2D
 		}
 
 		_isFacingLeft = direction.X < 0.0f;
-		string animation = _isFacingLeft ? "walk_left" : "walk_right";
+		_sprite.FlipH = !_isFacingLeft;
+		string animation = "walk_right";
 		if (_sprite.Animation != animation)
 		{
 			_sprite.Play(animation);

@@ -66,16 +66,16 @@ resource_local_to_scene = true
 atlas = ExtResource("7_items")
 region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_8jf6h"]
-resource_local_to_scene = true
-atlas = ExtResource("7_items")
-region = Rect2(36.260124, 65.02454, 23.711723, 15.650085)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k2vqh"]
 size = Vector2(16, 13)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_2w6e4"]
 radius = 25.019993
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8jf6h"]
+resource_local_to_scene = true
+atlas = ExtResource("7_items")
+region = Rect2(36.260124, 65.02454, 23.711723, 15.650085)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qqpt3"]
 resource_local_to_scene = true
@@ -188,13 +188,7 @@ SlowdownTexture = SubResource("AtlasTexture_e4pnx")
 [node name="Sprite2D" parent="Actors/Collectible4" index="0" unique_id=1593577144]
 texture = SubResource("AtlasTexture_t63xj")
 
-[node name="Sprite2D2" type="Sprite2D" parent="Actors/Collectible4" unique_id=276862799]
-z_index = 1
-z_as_relative = false
-position = Vector2(1, -7)
-texture = SubResource("AtlasTexture_8jf6h")
-
-[node name="CollisionShape2D" parent="Actors/Collectible4" index="2" unique_id=1149369530]
+[node name="CollisionShape2D" parent="Actors/Collectible4" index="1" unique_id=1149369530]
 position = Vector2(0, 7.5)
 shape = SubResource("RectangleShape2D_k2vqh")
 
@@ -202,10 +196,16 @@ shape = SubResource("RectangleShape2D_k2vqh")
 position = Vector2(0, 8)
 shape = SubResource("CircleShape2D_2w6e4")
 
+[node name="Sprite2D2" type="Sprite2D" parent="Actors/Collectible4" unique_id=276862799]
+z_index = 1
+z_as_relative = false
+position = Vector2(1, -7)
+texture = SubResource("AtlasTexture_8jf6h")
+
 [node name="Collectible5" parent="Actors" unique_id=1842697759 instance=ExtResource("4_2c7ix")]
 position = Vector2(19, 138)
 ItemTexture = SubResource("AtlasTexture_qqpt3")
-TutorialText = "Os itens arco-íris concedem um coração temporário e deixa Penny colorida por 10 segundos."
+TutorialText = "Os itens arco-íris concedem um coração temporário e deixam a Penny colorida por 10 segundos."
 SlowdownTexture = SubResource("AtlasTexture_l8gbb")
 
 [node name="Player" parent="Actors" unique_id=310777521 instance=ExtResource("3_sf61d")]
@@ -225,8 +225,6 @@ limit_bottom = 256
 PlayerPortrait = ExtResource("13_portrait")
 PortraitPosition = Vector2(6, -10)
 PortraitScale = Vector2(0.01, 0.01)
-SpeakerFontSize = 6
-TextFontSize = 4
 CharactersPerSecond = 12.0
 
 [node name="PennyRoomTutorial" type="Node" parent="." unique_id=1061170677]

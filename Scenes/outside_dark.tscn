@@ -122,7 +122,7 @@ ObjectiveText = "Derrote os slimes e colete as estrelas."
 y_sort_enabled = true
 
 [node name="FonteDark" type="AnimatedSprite2D" parent="Actors" unique_id=2087872714]
-position = Vector2(1, -5)
+position = Vector2(0, 3)
 sprite_frames = SubResource("SpriteFrames_mkerq")
 frame_progress = 0.5707203
 
