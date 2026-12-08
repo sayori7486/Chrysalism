@@ -57,7 +57,7 @@ region = Rect2(128, 0, 128, 128)
 atlas = ExtResource("15_sjyhx")
 region = Rect2(256, 0, 128, 128)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_mkerq"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_c2a8f"]
 animations = [{
 "frames": [{
 "duration": 1.0,
@@ -122,11 +122,6 @@ position = Vector2(-1, 205)
 AnimationSet = 1
 FollowPlayer = true
 CameraLimits = Rect2(-576, -448, 1152, 896)
-
-[node name="fonte" type="AnimatedSprite2D" parent="Actors" unique_id=250987226]
-position = Vector2(0, 3)
-sprite_frames = SubResource("SpriteFrames_mkerq")
-frame_progress = 0.72078305
 
 [node name="arvore" type="Sprite2D" parent="Actors" unique_id=1947244979]
 position = Vector2(-147, 106)
@@ -256,6 +251,10 @@ texture = ExtResource("8_wh1al")
 
 [node name="Cat_rubi" parent="Actors" unique_id=772397094 instance=ExtResource("12_y6wel")]
 position = Vector2(1, 213)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Actors" unique_id=2019845608]
+position = Vector2(0, 3)
+sprite_frames = SubResource("SpriteFrames_c2a8f")
 
 [node name="HealthHUD" parent="." unique_id=1109567757 instance=ExtResource("11_health_hud")]
 

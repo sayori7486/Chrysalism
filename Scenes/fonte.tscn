@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://cjoaqwgwmg5oq"]
+
+[ext_resource type="Texture2D" uid="uid://gvrgoxkfo1a5" path="res://Sprites/Etc/water fountain-Sheet.png" id="1_m5o01"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m5o01"]
+atlas = ExtResource("1_m5o01")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mbyfp"]
+atlas = ExtResource("1_m5o01")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gxr6l"]
+atlas = ExtResource("1_m5o01")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_c2a8f"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m5o01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mbyfp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gxr6l")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="fonte" type="StaticBody2D" unique_id=881542861]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1622051458]
+sprite_frames = SubResource("SpriteFrames_c2a8f")

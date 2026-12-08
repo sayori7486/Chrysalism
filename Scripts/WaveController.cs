@@ -1,4 +1,4 @@
-ï»¿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
 
@@ -73,7 +73,7 @@ public partial class WaveController : Node2D
 	public bool TransitionToCastleOnCompletion { get; set; } = true;
 
 	[Export]
-	public string WavesCompleteObjectiveText { get; set; } = "VÃ¡â”œÃ­ para o castelo.";
+	public string WavesCompleteObjectiveText { get; set; } = "Vá+í para o castelo.";
 
 	[Export]
 	public string WaveCollectibleLabel { get; set; } = "os itens";
@@ -253,6 +253,23 @@ public partial class WaveController : Node2D
 		_inventoryHud = GetTree().GetFirstNodeInGroup("inventory_hud") as InventoryHUD;
 		_player = GetTree().GetFirstNodeInGroup("player") as Player;
 		_actors = GetNode<Node2D>("Actors");
+		// Garante que a animação da fonte toque nas cenas outside e outside_dark
+		var fonte = _actors.GetNodeOrNull<AnimatedSprite2D>("fonte");
+		if (fonte != null)
+		{
+			fonte.Animation = "default";
+			fonte.Visible = true;
+			fonte.Play("default");
+		}
+	
+		var fonteDark = _actors.GetNodeOrNull<AnimatedSprite2D>("FonteDark");
+		if (fonteDark != null)
+		{
+			fonteDark.Animation = "default";
+			fonteDark.Visible = true;
+			fonteDark.Play("default");
+		}
+
 		_kenopsiaBoss = GetNodeOrNull<KenopsiaBoss>("Actors/Kenopsia");
 		if (_kenopsiaBoss != null)
 		{
@@ -585,7 +602,7 @@ public partial class WaveController : Node2D
 		_sayoriCat.GlobalPosition = SayoriFollowStartPosition;
 		_sayoriCat.Velocity = Vector2.Zero;
 		_inventoryHud?.SetObjectiveText(
-			"VÃ¡ atÃ© a parte de baixo do castelo e aperte E para sair.",
+			"Vá até a parte de baixo do castelo e aperte E para sair.",
 			showOverlay: true
 		);
 	}
@@ -1156,7 +1173,7 @@ public partial class WaveController : Node2D
 		_betweenWaves = true;
 		_waveDelayRemaining = WaveIntervalSeconds;
 		_inventoryHud?.SetObjectiveText(
-			$"Onda {_waveNumber} concluâ”œÂ¡da. Prâ”œâ”‚xima onda em breve.",
+			$"Onda {_waveNumber} conclu+¡da. Pr+¦xima onda em breve.",
 			showOverlay: false
 		);
 	}
@@ -1190,6 +1207,10 @@ public partial class WaveController : Node2D
 		}
 	}
 }
+
+
+
+
 
 
 
