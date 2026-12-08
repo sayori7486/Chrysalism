@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://dwx7880wafbls" path="res://Sprites/Etc/itens.png" id="3_mf7ev"]
 [ext_resource type="PackedScene" uid="uid://gre1yqsgs4fh" path="res://Scenes/player.tscn" id="4_8c3xh"]
 [ext_resource type="Resource" uid="uid://b2p452v8helgf" path="res://Scenes/outside_dialogue.tres" id="6_dialogue_data"]
-[ext_resource type="Texture2D" uid="uid://d385xg2bxdntn" path="res://Sprites/Etc/water fountain.png" id="7_8c3xh"]
 [ext_resource type="Texture2D" uid="uid://mmmjvxl2x47y" path="res://Sprites/Penny/Portrait.png" id="7_y6wel"]
 [ext_resource type="Texture2D" uid="uid://o22cpya4of0" path="res://Sprites/Etc/tree1.png" id="8_wh1al"]
 [ext_resource type="PackedScene" path="res://Scenes/scene_fade_in.tscn" id="9_fade_in"]
@@ -16,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://dxhie6lhfi6ts" path="res://Scenes/cat_rubi.tscn" id="12_y6wel"]
 [ext_resource type="PackedScene" uid="uid://spv4a2ltn080" path="res://Scenes/slime.tscn" id="13_l7a3p"]
 [ext_resource type="Script" uid="uid://cfm6cnyrg7fxw" path="res://Scripts/WaveController.cs" id="14_outside_controller"]
+[ext_resource type="Texture2D" uid="uid://gvrgoxkfo1a5" path="res://Sprites/Etc/water fountain-Sheet.png" id="15_sjyhx"]
 [ext_resource type="PackedScene" path="res://Scenes/tree_leaves_overlay.tscn" id="15_tree_leaves"]
 [ext_resource type="Script" uid="uid://dd5c68h7xeycs" path="res://Scripts/ControlsTutorial.cs" id="16_controls_tutorial"]
 [ext_resource type="PackedScene" uid="uid://dw502jmb4lnfk" path="res://Scenes/minhoca.tscn" id="17_worm"]
@@ -44,6 +44,35 @@ region = Rect2(31.577438, 33.64226, 15.3381195, 15.199165)
 resource_local_to_scene = true
 atlas = ExtResource("3_mf7ev")
 region = Rect2(16.392616, 34.214725, 14.078295, 13.796299)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wt7rj"]
+atlas = ExtResource("15_sjyhx")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7702b"]
+atlas = ExtResource("15_sjyhx")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stqp7"]
+atlas = ExtResource("15_sjyhx")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mkerq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wt7rj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7702b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stqp7")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mkerq"]
 size = Vector2(69.5, 897)
@@ -94,9 +123,10 @@ AnimationSet = 1
 FollowPlayer = true
 CameraLimits = Rect2(-576, -448, 1152, 896)
 
-[node name="fonte" type="Sprite2D" parent="Actors" unique_id=2022316977]
+[node name="fonte" type="AnimatedSprite2D" parent="Actors" unique_id=250987226]
 position = Vector2(0, 3)
-texture = ExtResource("7_8c3xh")
+sprite_frames = SubResource("SpriteFrames_mkerq")
+frame_progress = 0.72078305
 
 [node name="arvore" type="Sprite2D" parent="Actors" unique_id=1947244979]
 position = Vector2(-147, 106)

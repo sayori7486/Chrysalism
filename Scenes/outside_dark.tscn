@@ -11,14 +11,15 @@
 [ext_resource type="PackedScene" uid="uid://cf7vu48dtsygf" path="res://Scenes/collectible.tscn" id="9_collectible"]
 [ext_resource type="Texture2D" uid="uid://dwx7880wafbls" path="res://Sprites/Etc/itens.png" id="10_items"]
 [ext_resource type="Script" uid="uid://cnujcxbq7wvnp" path="res://Scripts/CollectibleTracker.cs" id="11_tracker"]
+[ext_resource type="Texture2D" uid="uid://csg4uveqkjui0" path="res://Sprites/Etc/water fountain2-Sheet.png" id="12_beq3n"]
 [ext_resource type="Script" uid="uid://bjs1n2wx0xi37" path="res://Scripts/InventoryHUD.cs" id="12_inventory_hud"]
 [ext_resource type="Script" uid="uid://cfm6cnyrg7fxw" path="res://Scripts/WaveController.cs" id="13_wave_controller"]
 [ext_resource type="PackedScene" uid="uid://spv4a2ltn080" path="res://Scenes/slime.tscn" id="14_slime"]
 [ext_resource type="PackedScene" uid="uid://ctclv2h0dqkgt" path="res://Scenes/cat_emmi.tscn" id="15_emmi"]
-[ext_resource type="Texture2D" uid="uid://ohcm3o8tem2f" path="res://Sprites/Etc/fonte_dark.png" id="15_yxv3p"]
 [ext_resource type="PackedScene" uid="uid://bypq26btfi0gn" path="res://Scenes/kenopsia.tscn" id="16_7i0u8"]
 [ext_resource type="PackedScene" uid="uid://cytdhaunukmrv" path="res://Scenes/dialogue_ui.tscn" id="16_dialogue_ui"]
 [ext_resource type="Resource" uid="uid://djdbclqgx6v8d" path="res://Scenes/outside_dark_emmi_dialogue.tres" id="17_emmi_dialogue"]
+[ext_resource type="Texture2D" uid="uid://olfk6557muv2" path="res://Sprites/Etc/castelo.png" id="19_beq3n"]
 [ext_resource type="Texture2D" uid="uid://mmmjvxl2x47y" path="res://Sprites/Penny/Portrait.png" id="19_m2ri6"]
 [ext_resource type="PackedScene" uid="uid://07h45fevnkak" path="res://Scenes/morcego.tscn" id="20_bat"]
 [ext_resource type="PackedScene" uid="uid://dw502jmb4lnfk" path="res://Scenes/minhoca.tscn" id="21_worm"]
@@ -48,6 +49,35 @@ resource_local_to_scene = true
 atlas = ExtResource("10_items")
 region = Rect2(16, 0, 16, 16)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_n30ep"]
+atlas = ExtResource("12_beq3n")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_65wnb"]
+atlas = ExtResource("12_beq3n")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_876c7"]
+atlas = ExtResource("12_beq3n")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mkerq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n30ep")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_65wnb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_876c7")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mkerq"]
 size = Vector2(69.5, 897)
 
@@ -59,6 +89,7 @@ script = ExtResource("13_wave_controller")
 SlimeScene = ExtResource("14_slime")
 BatScene = ExtResource("20_bat")
 WormScene = ExtResource("21_worm")
+KenopsiaScene = ExtResource("16_7i0u8")
 CollectibleScene = ExtResource("9_collectible")
 CollectibleTexturesByEffect = Array[AtlasTexture]([SubResource("AtlasTexture_star_damage"), SubResource("AtlasTexture_star_speed"), SubResource("AtlasTexture_star_health"), SubResource("AtlasTexture_star_slowdown"), SubResource("AtlasTexture_star_rainbow")])
 OutsideMusicPath = "res://Music/Letting Go Main.wav"
@@ -71,6 +102,7 @@ EnhancedSlimeScale = 1.35
 SpawnFinalWaveBoss = true
 FinalBossScale = 2.3
 FinalBossWanderSpeed = 10.0
+metadata/_edit_horizontal_guides_ = [-550.0]
 
 [node name="SceneFadeIn" parent="." unique_id=910264121 instance=ExtResource("4_fade_in")]
 
@@ -88,9 +120,10 @@ ObjectiveText = "Derrote os slimes e colete as estrelas."
 [node name="Actors" type="Node2D" parent="." unique_id=1005072426]
 y_sort_enabled = true
 
-[node name="FonteDark" type="Sprite2D" parent="Actors" unique_id=1663999751]
+[node name="FonteDark" type="AnimatedSprite2D" parent="Actors" unique_id=2087872714]
 position = Vector2(1, -5)
-texture = ExtResource("15_yxv3p")
+sprite_frames = SubResource("SpriteFrames_mkerq")
+frame_progress = 0.33664376
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Actors/FonteDark" unique_id=1815418455]
 position = Vector2(604.1387, -65.27736)
@@ -256,8 +289,15 @@ visible = false
 position = Vector2(10000, 10000)
 
 [node name="Kenopsia" parent="Actors" unique_id=1441404191 instance=ExtResource("16_7i0u8")]
-position = Vector2(92, -468)
-scale = Vector2(0.5, 0.5)
+position = Vector2(30, -426)
+scale = Vector2(0.25, 0.25)
+
+[node name="Sprite2D" type="Sprite2D" parent="Actors" unique_id=444018616]
+z_index = 1
+position = Vector2(0, -412)
+texture = ExtResource("19_beq3n")
+region_enabled = true
+region_rect = Rect2(0, 0, 576, 200)
 
 [node name="Collisions" type="Node2D" parent="." unique_id=1269789687]
 

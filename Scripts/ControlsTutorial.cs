@@ -126,6 +126,8 @@ public partial class ControlsTutorial : Node
 					|| IsPressedKey(@event, Key.Enter);
 			case "attack":
 				return InputMap.EventIsAction(@event, "attack");
+			case "ultimate":
+				return InputMap.EventIsAction(@event, "ultimate");
 			default:
 				return false;
 		}

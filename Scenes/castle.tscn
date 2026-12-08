@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://mmmjvxl2x47y" path="res://Sprites/Penny/Portrait.png" id="14_player_portrait"]
 [ext_resource type="PackedScene" uid="uid://d315th12135vw" path="res://Scenes/cat_sayori.tscn" id="15_cat_sayori"]
 [ext_resource type="PackedScene" uid="uid://07h45fevnkak" path="res://Scenes/morcego.tscn" id="16_bat"]
+[ext_resource type="Script" uid="uid://dd5c68h7xeycs" path="res://Scripts/ControlsTutorial.cs" id="17_controls_tutorial"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bow_damage"]
 resource_local_to_scene = true
@@ -77,6 +78,11 @@ PlayerPortrait = ExtResource("14_player_portrait")
 PortraitPosition = Vector2(6, -10)
 PortraitScale = Vector2(0.01, 0.01)
 CharactersPerSecond = 12.0
+
+[node name="ControlsTutorial" type="Node" parent="."]
+script = ExtResource("17_controls_tutorial")
+Hints = Array[String](["K - Ultimate (carregue com 5 acertos)"])
+TriggerActions = Array[String](["ultimate"])
 
 [node name="Actors" type="Node2D" parent="." unique_id=340746151]
 y_sort_enabled = true

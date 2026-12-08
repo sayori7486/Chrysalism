@@ -12,6 +12,7 @@ public partial class WaveController : Node2D
 	private const string FinalScenePath = "res://Scenes/final_scene.tscn";
 	private const float FinalBossMusicVolumeDb = -8.0f;
 	private const float MusicFadeDuration = 1.0f;
+	private const float BossArenaCameraZoom = 0.3f;
 	private const float FinalBossKnockbackSpeed = 60.0f;
 	private const float FinalBossKnockbackDurationSeconds = 0.1f;
 	private const float CastleDoorDistance = 48.0f;
@@ -43,6 +44,9 @@ public partial class WaveController : Node2D
 
 	[Export]
 	public PackedScene WormScene { get; set; } = null!;
+
+	[Export]
+	public PackedScene KenopsiaScene { get; set; } = null!;
 
 	[Export]
 	public PackedScene CollectibleScene { get; set; } = null!;
@@ -138,6 +142,9 @@ public partial class WaveController : Node2D
 	private DialogueController _dialogueController = null!;
 	private Node2D _actors = null!;
 	private CircleShape2D _spawnProbeShape = null!;
+	private KenopsiaBoss _kenopsiaBoss = null!;
+	private Vector2 _kenopsiaBossScale = Vector2.One;
+	private Vector2 _kenopsiaBossPosition;
 	private readonly RandomNumberGenerator _random = new();
 	private readonly List<Collectible.EffectType> _effectBag = new();
 	private readonly List<Sprite2D> _treeCanopies = new();
@@ -246,6 +253,13 @@ public partial class WaveController : Node2D
 		_inventoryHud = GetTree().GetFirstNodeInGroup("inventory_hud") as InventoryHUD;
 		_player = GetTree().GetFirstNodeInGroup("player") as Player;
 		_actors = GetNode<Node2D>("Actors");
+		_kenopsiaBoss = GetNodeOrNull<KenopsiaBoss>("Actors/Kenopsia");
+		if (_kenopsiaBoss != null)
+		{
+			_kenopsiaBossScale = _kenopsiaBoss.Scale;
+			_kenopsiaBossPosition = _kenopsiaBoss.Position;
+		}
+
 		if (InteractWithEmmiAfterBoss)
 		{
 			_emmi = GetNodeOrNull<Node2D>("Actors/Biscuit")!;
@@ -332,7 +346,9 @@ public partial class WaveController : Node2D
 				return;
 			}
 
-			if (!TryGetFinalBossSpawnPosition(out Vector2 bossPosition))
+			Vector2 bossPosition = Vector2.Zero;
+			if (_kenopsiaBoss == null
+				&& !TryGetFinalBossSpawnPosition(out bossPosition))
 			{
 				GD.PushError("Could not find a safe position for the debug boss.");
 				return;
@@ -414,11 +430,36 @@ public partial class WaveController : Node2D
 		_actors.AddChild(slime);
 	}
 
-	public void DebugSpawnBoss()
+	public bool DebugSpawnBoss()
 	{
+		if (_kenopsiaBoss != null)
+		{
+			if (KenopsiaScene == null)
+			{
+				GD.PushError("WaveController has no KenopsiaScene for debug spawning.");
+				return false;
+			}
+
+			KenopsiaBoss debugBoss = KenopsiaScene.Instantiate<KenopsiaBoss>();
+			debugBoss.Position = _kenopsiaBossPosition;
+			debugBoss.Scale = _kenopsiaBossScale;
+			_actors.AddChild(debugBoss);
+			if (!ActivateKenopsiaBoss(
+				debugBoss,
+				trackForWave: false,
+				transitionMusic: false
+			))
+			{
+				debugBoss.QueueFree();
+				return false;
+			}
+
+			return true;
+		}
+
 		if (!TryGetDebugSpawnPosition(out Vector2 position))
 		{
-			return;
+			return false;
 		}
 
 		SlimeEnemy slime = SlimeScene.Instantiate<SlimeEnemy>();
@@ -433,6 +474,7 @@ public partial class WaveController : Node2D
 		slime.KnockbackDurationSeconds = FinalBossKnockbackDurationSeconds;
 		slime.Scale = Vector2.One * FinalBossScale;
 		_actors.AddChild(slime);
+		return true;
 	}
 
 	public void DebugSpawnCollectible(Collectible.EffectType effect)
@@ -759,6 +801,16 @@ public partial class WaveController : Node2D
 
 	private void SpawnFinalBoss(Vector2 position)
 	{
+		if (_kenopsiaBoss != null)
+		{
+			if (!ActivateKenopsiaBoss(trackForWave: true))
+			{
+				GD.PushError("Could not activate the preplaced Kenopsia boss.");
+			}
+
+			return;
+		}
+
 		SlimeEnemy slime = SlimeScene.Instantiate<SlimeEnemy>();
 		slime.Position = position;
 		slime.MaxHealth = FinalBossHealth;
@@ -779,20 +831,13 @@ public partial class WaveController : Node2D
 		}
 
 		_actors.AddChild(slime);
-		if (PlayOutsideMusic)
-		{
-			_ = GetNode<MusicManager>("/root/MusicManager")
-				.TransitionToTrack(
-					FinalBossMusicPath,
-					MusicFadeDuration,
-					FinalBossMusicVolumeDb
-				);
-		}
+		TransitionToFinalBossMusic();
 	}
 
 	private void SpawnPendingFinalBoss()
 	{
-		if (!TryGetFinalBossSpawnPosition(out Vector2 position))
+		Vector2 position = Vector2.Zero;
+		if (_kenopsiaBoss == null && !TryGetFinalBossSpawnPosition(out position))
 		{
 			if (!_spawnFailureReported)
 			{
@@ -809,6 +854,66 @@ public partial class WaveController : Node2D
 		_remainingEnemies = 1;
 		_inventoryHud?.SetObjectiveText("O chefe final apareceu! Derrote-o.", showOverlay: false);
 		SpawnFinalBoss(position);
+	}
+
+	private bool ActivateKenopsiaBoss(bool trackForWave)
+	{
+		return _kenopsiaBoss != null
+			&& ActivateKenopsiaBoss(
+				_kenopsiaBoss,
+				trackForWave,
+				transitionMusic: true
+			);
+	}
+
+	private bool ActivateKenopsiaBoss(
+		KenopsiaBoss boss,
+		bool trackForWave,
+		bool transitionMusic
+	)
+	{
+		if (!boss.Activate(FinalBossHealth))
+		{
+			return false;
+		}
+
+		boss.Defeated += OnBossDefeated;
+		if (trackForWave)
+		{
+			boss.Defeated += OnEnemyDefeated;
+			if (InteractWithEmmiAfterBoss)
+			{
+				Vector2 bossDefeatPosition = boss.GlobalPosition;
+				boss.Defeated += () => bossDefeatPosition = boss.GlobalPosition;
+				boss.TreeExiting += () => RevealEmmiAt(bossDefeatPosition);
+			}
+		}
+
+		_player.EnterBossArena(BossArenaCameraZoom);
+		if (transitionMusic)
+		{
+			TransitionToFinalBossMusic();
+		}
+
+		return true;
+	}
+
+	private void OnBossDefeated()
+	{
+		_player.SetBossArenaActive(false);
+	}
+
+	private void TransitionToFinalBossMusic()
+	{
+		if (PlayOutsideMusic)
+		{
+			_ = GetNode<MusicManager>("/root/MusicManager")
+				.TransitionToTrack(
+					FinalBossMusicPath,
+					MusicFadeDuration,
+					FinalBossMusicVolumeDb
+				);
+		}
 	}
 
 	private bool TryGetFinalBossSpawnPosition(out Vector2 position)

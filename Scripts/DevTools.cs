@@ -149,12 +149,13 @@ public partial class DevTools : CanvasLayer
 		_infiniteStaminaToggle.Toggled += OnInfiniteStaminaToggled;
 		_actions.AddChild(_infiniteStaminaToggle);
 		AddButton(_actions, "Restaurar vida e stamina", RefillPlayer);
+		AddButton(_actions, "Carregar ultimate", ChargeUltimate);
 
 		AddSection("SPAWN DE TESTE");
 		var spawnRow = new HBoxContainer();
 		_actions.AddChild(spawnRow);
 		AddButton(spawnRow, "Slime", SpawnSlime);
-		AddButton(spawnRow, "Chefe", SpawnBoss);
+		AddButton(spawnRow, "Kenopsia", SpawnBoss);
 		AddSection("ITENS DE TESTE");
 		var itemRow = new HBoxContainer();
 		_actions.AddChild(itemRow);
@@ -354,6 +355,18 @@ public partial class DevTools : CanvasLayer
 		SetStatus("Vida e stamina restauradas.");
 	}
 
+	private void ChargeUltimate()
+	{
+		if (GetTree().GetFirstNodeInGroup("player") is not Player player)
+		{
+			SetStatus("Jogador não encontrado nesta cena.");
+			return;
+		}
+
+		player.DebugChargeUltimate();
+		SetStatus("Ultimate carregada.");
+	}
+
 	private void SpawnSlime()
 	{
 		if (GetTree().CurrentScene is WaveController controller)
@@ -370,8 +383,11 @@ public partial class DevTools : CanvasLayer
 	{
 		if (GetTree().CurrentScene is WaveController controller)
 		{
-			controller.DebugSpawnBoss();
-			SetStatus("Chefe de teste gerado.");
+			SetStatus(
+				controller.DebugSpawnBoss()
+					? "Chefe de teste gerado."
+					: "Não foi possível gerar o chefe de teste."
+			);
 			return;
 		}
 

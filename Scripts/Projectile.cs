@@ -2,6 +2,9 @@ using Godot;
 
 public partial class Projectile : Area2D
 {
+	[Signal]
+	public delegate void EnemyHitEventHandler();
+
 	[Export]
 	public float Speed { get; set; } = 150.0f;
 
@@ -10,6 +13,8 @@ public partial class Projectile : Area2D
 
 	[Export]
 	public float LifetimeSeconds { get; set; } = 3.0f;
+
+	public bool PierceStaticBodies { get; set; }
 
 	[Export(PropertyHint.Range, "0,1000,1")]
 	public float FadeStartDistance { get; set; } = 180.0f;
@@ -62,17 +67,36 @@ public partial class Projectile : Area2D
 			return;
 		}
 
-		if (body is SlimeEnemy slime)
+		if (PierceStaticBodies && body is StaticBody2D)
+		{
+			return;
+		}
+
+		bool hitEnemy = false;
+		if (body is KenopsiaBoss kenopsia && kenopsia.IsActive && !kenopsia.IsDefeated)
+		{
+			kenopsia.TakeDamage(Damage, Direction);
+			hitEnemy = true;
+		}
+		else if (body is SlimeEnemy slime && !slime.IsDefeated)
 		{
 			slime.TakeDamage(Damage, Direction);
+			hitEnemy = true;
 		}
-		else if (body is BatEnemy bat)
+		else if (body is BatEnemy bat && !bat.IsDefeated)
 		{
 			bat.TakeDamage(Damage, Direction);
+			hitEnemy = true;
 		}
-		else if (body is WormEnemy worm)
+		else if (body is WormEnemy worm && !worm.IsDefeated && !worm.IsBuried)
 		{
 			worm.TakeDamage(Damage, Direction);
+			hitEnemy = true;
+		}
+
+		if (hitEnemy)
+		{
+			EmitSignal(SignalName.EnemyHit);
 		}
 
 		QueueFree();

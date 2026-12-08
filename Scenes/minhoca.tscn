@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bm0fqin1bjpln" path="res://Sprites/Inimigos/minhoca atq direita.png" id="1_c0kvl"]
 [ext_resource type="Texture2D" uid="uid://klbvej25kx7s" path="res://Sprites/Inimigos/minhoca atq esquerda.png" id="2_xke5w"]
-[ext_resource type="Script" path="res://Scripts/WormEnemy.cs" id="3_worm_enemy"]
+[ext_resource type="Script" uid="uid://c6m52bgsfcpts" path="res://Scripts/WormEnemy.cs" id="3_worm_enemy"]
 [ext_resource type="PackedScene" uid="uid://dngljohy220q1" path="res://Scenes/orbe_minhoca.tscn" id="4_worm_orb"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dv0be"]
@@ -235,12 +235,13 @@ size = Vector2(18, 12)
 collision_mask = 0
 script = ExtResource("3_worm_enemy")
 OrbScene = ExtResource("4_worm_orb")
+DetectionRange = 120.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=530325027]
 sprite_frames = SubResource("SpriteFrames_mkerq")
 animation = &"attack_direita"
 frame_progress = 0.79891825
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1564795888]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_worm")

@@ -10,9 +10,19 @@ public partial class Player : CharacterBody2D
 	private const float DashInputBufferSeconds = 0.2f;
 	private const float StaminaRecoveryDelaySeconds = 2.0f;
 	private const float StaminaRecoveryDurationSeconds = 0.75f;
+	private const int SuccessfulHitsForUltimate = 5;
+	private const int UltimateImpactFrame = 3;
+	private const float UltimateDamage = 5.0f;
+	private const float UltimateAttackRange = 80.0f;
+	private const float UltimateAttackHalfWidth = 22.0f;
+	private const float UltimateHorizontalSpriteOffset = 46.0f;
+	private const float UltimateVerticalSpriteOffset = 6.0f;
 
 	[Signal]
 	public delegate void StaminaChangedEventHandler(float currentStamina);
+
+	[Signal]
+	public delegate void UltimateChargeChangedEventHandler(int hits);
 
 	public enum MovementAnimationSet
 	{
@@ -44,6 +54,7 @@ public partial class Player : CharacterBody2D
 	private AnimatedSprite2D _sprite = null!;
 	private Camera2D _camera = null!;
 	private PlayerHealth _health = null!;
+	private Vector2 _baseSpriteOffset;
 	private readonly Dictionary<Collectible.EffectType, float> _activeEffects = new();
 	private static readonly Collectible.EffectType[] TimedEffects =
 	[
@@ -63,10 +74,19 @@ public partial class Player : CharacterBody2D
 	private bool _isRecoveringStamina;
 	private float _healthIncreaseTintRemaining;
 	private bool _isAttacking;
-	private bool _projectileSpawned;
+	private bool _attackEffectTriggered;
+	private bool _isUsingUltimate;
+	private int _ultimateHitCharge;
 	private bool _debugInfiniteStamina;
+	private bool _bossArenaActive;
+	private bool _bossEntranceEffectPlayed;
+	private bool _bossCameraAdjusted;
+	private Vector2 _cameraZoomBeforeBoss;
+	private Vector2 _cameraOffsetBeforeBoss;
 
 	public float Stamina => _stamina;
+	public int UltimateHitCharge => _ultimateHitCharge;
+	public bool IsUltimateReady => _ultimateHitCharge >= SuccessfulHitsForUltimate;
 
 	public void SetDebugInfiniteStamina(bool enabled)
 	{
@@ -90,6 +110,17 @@ public partial class Player : CharacterBody2D
 		}
 	}
 
+	public void DebugChargeUltimate()
+	{
+		if (!OS.IsDebugBuild())
+		{
+			return;
+		}
+
+		_ultimateHitCharge = SuccessfulHitsForUltimate;
+		EmitSignal(SignalName.UltimateChargeChanged, _ultimateHitCharge);
+	}
+
 	public void DebugTeleport(Vector2 globalPosition)
 	{
 		if (!OS.IsDebugBuild())
@@ -101,6 +132,83 @@ public partial class Player : CharacterBody2D
 		Velocity = Vector2.Zero;
 	}
 
+	public void SetBossArenaActive(bool active)
+	{
+		_bossArenaActive = active;
+		if (active)
+		{
+			return;
+		}
+
+		_bossEntranceEffectPlayed = false;
+		if (_camera == null || !_bossCameraAdjusted)
+		{
+			return;
+		}
+
+		_camera.TopLevel = false;
+		_camera.Zoom = _cameraZoomBeforeBoss;
+		_camera.Offset = _cameraOffsetBeforeBoss;
+		_camera.MakeCurrent();
+		_bossCameraAdjusted = false;
+	}
+
+	public void EnterBossArena(float zoom)
+	{
+		_bossArenaActive = true;
+		if (_camera == null
+			|| !_camera.Enabled
+			|| !float.IsFinite(zoom)
+			|| zoom <= 0.0f)
+		{
+			GD.PushError("Player cannot enter the boss arena without a valid camera and zoom.");
+			return;
+		}
+
+		if (!_bossCameraAdjusted)
+		{
+			_cameraZoomBeforeBoss = _camera.Zoom;
+			_cameraOffsetBeforeBoss = _camera.Offset;
+		}
+
+		_camera.TopLevel = false;
+		_camera.Zoom = new Vector2(zoom, zoom);
+		_camera.MakeCurrent();
+		_bossCameraAdjusted = true;
+		PlayBossAppearanceEffect();
+	}
+
+	public void PlayBossAppearanceEffect()
+	{
+		if (_camera == null || !_camera.Enabled || _bossEntranceEffectPlayed)
+		{
+			return;
+		}
+
+		_bossEntranceEffectPlayed = true;
+		Vector2 originalOffset = _camera.Offset;
+		Vector2[] shakeOffsets =
+		[
+			new(12.0f, -7.0f),
+			new(-10.0f, 8.0f),
+			new(8.0f, 5.0f),
+			new(-6.0f, -4.0f),
+			new(3.0f, 2.0f)
+		];
+		Tween shakeTween = CreateTween();
+		foreach (Vector2 shakeOffset in shakeOffsets)
+		{
+			shakeTween.TweenProperty(
+				_camera,
+				"offset",
+				originalOffset + shakeOffset,
+				0.06f
+			);
+		}
+
+		shakeTween.TweenProperty(_camera, "offset", originalOffset, 0.1f);
+	}
+
 	public override void _EnterTree()
 	{
 		AddToGroup("player");
@@ -109,6 +217,7 @@ public partial class Player : CharacterBody2D
 	public override void _Ready()
 	{
 		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		_baseSpriteOffset = _sprite.Offset;
 		_camera = GetNodeOrNull<Camera2D>("Camera2D");
 		_health = GetNodeOrNull<PlayerHealth>("Health")!;
 		ConfigureCamera();
@@ -130,6 +239,25 @@ public partial class Player : CharacterBody2D
 		{
 			_sprite.SpriteFrames.SetAnimationLoopMode(
 				$"attack_{direction}",
+				SpriteFrames.LoopMode.None
+			);
+		}
+
+		foreach (string direction in new[] { "down", "right", "up" })
+		{
+			string animationName = $"ult_{direction}";
+			if (!_sprite.SpriteFrames.HasAnimation(animationName)
+				|| _sprite.SpriteFrames.GetFrameCount(animationName)
+					<= UltimateImpactFrame)
+			{
+				GD.PushError(
+					$"Player requires a '{animationName}' animation with enough frames to hit with its ultimate."
+				);
+				return;
+			}
+
+			_sprite.SpriteFrames.SetAnimationLoopMode(
+				animationName,
 				SpriteFrames.LoopMode.None
 			);
 		}
@@ -282,6 +410,14 @@ public partial class Player : CharacterBody2D
 			return;
 		}
 
+		bool ultimatePressed = Input.IsActionJustPressed("ultimate");
+		bool attackPressed = !ultimatePressed
+			&& Input.IsActionJustPressed("attack");
+		if (!_isAttacking && ultimatePressed && IsUltimateReady)
+		{
+			StartUltimate();
+		}
+
 		Vector2 direction = GetMovementDirection();
 		if (!_isAttacking
 			&& _dashInputBufferRemaining > 0.0f
@@ -295,7 +431,7 @@ public partial class Player : CharacterBody2D
 
 		if (AnimationSet == MovementAnimationSet.Staff
 			&& !_isAttacking
-			&& Input.IsActionJustPressed("attack"))
+			&& attackPressed)
 		{
 			StartAttack();
 		}
@@ -461,20 +597,68 @@ public partial class Player : CharacterBody2D
 			return;
 		}
 
+		_isUsingUltimate = false;
+		_sprite.FlipH = false;
+		_sprite.Offset = _baseSpriteOffset;
 		_isAttacking = true;
-		_projectileSpawned = false;
+		_attackEffectTriggered = false;
+		UpdateEffectAppearance();
+		_sprite.Play(animationName);
+	}
+
+	private void StartUltimate()
+	{
+		string animationName = _facing == "left" ? "ult_right" : $"ult_{_facing}";
+		if (!_sprite.SpriteFrames.HasAnimation(animationName)
+			|| _sprite.SpriteFrames.GetFrameCount(animationName)
+				<= UltimateImpactFrame)
+		{
+			GD.PushError($"Player is missing usable ultimate animation '{animationName}'.");
+			return;
+		}
+
+		_isAttacking = true;
+		_isUsingUltimate = true;
+		_attackEffectTriggered = false;
+		_ultimateHitCharge = 0;
+		EmitSignal(SignalName.UltimateChargeChanged, _ultimateHitCharge);
+		_sprite.FlipH = _facing == "left";
+		float horizontalOffset = _facing switch
+		{
+			"right" => UltimateHorizontalSpriteOffset,
+			"left" => -UltimateHorizontalSpriteOffset,
+			_ => 0.0f,
+		};
+		_sprite.Offset = _baseSpriteOffset + new Vector2(
+			horizontalOffset,
+			UltimateVerticalSpriteOffset
+		);
 		UpdateEffectAppearance();
 		_sprite.Play(animationName);
 	}
 
 	private void OnAttackFrameChanged()
 	{
-		if (!_isAttacking || _projectileSpawned || _sprite.Frame != ProjectileLaunchFrame)
+		if (!_isAttacking || _attackEffectTriggered)
 		{
 			return;
 		}
 
-		_projectileSpawned = true;
+		int effectFrame = _isUsingUltimate
+			? UltimateImpactFrame
+			: ProjectileLaunchFrame;
+		if (_sprite.Frame != effectFrame)
+		{
+			return;
+		}
+
+		_attackEffectTriggered = true;
+		if (_isUsingUltimate)
+		{
+			ApplyUltimateDamage();
+			return;
+		}
+
 		SpawnProjectile();
 	}
 
@@ -486,6 +670,9 @@ public partial class Player : CharacterBody2D
 		}
 
 		_isAttacking = false;
+		_isUsingUltimate = false;
+		_sprite.FlipH = false;
+		_sprite.Offset = _baseSpriteOffset;
 		UpdateEffectAppearance();
 		PlayAnimation(GetIdleAnimationName());
 	}
@@ -514,6 +701,8 @@ public partial class Player : CharacterBody2D
 
 		Projectile projectile = ProjectileScene.Instantiate<Projectile>();
 		projectile.Direction = direction;
+		projectile.PierceStaticBodies = _bossArenaActive;
+		projectile.EnemyHit += OnProjectileEnemyHit;
 		float damageMultiplier = 1.0f;
 		if (HasEffect(Collectible.EffectType.DamageBoost))
 		{
@@ -530,6 +719,77 @@ public partial class Player : CharacterBody2D
 			+ direction * 12.0f;
 		projectile.Position = parent.ToLocal(spawnGlobalPosition);
 		parent.AddChild(projectile);
+	}
+
+	private void ApplyUltimateDamage()
+	{
+		Vector2 attackDirection = GetFacingDirection();
+		Vector2 perpendicularDirection = new(
+			-attackDirection.Y,
+			attackDirection.X
+		);
+
+		foreach (Node node in GetTree().GetNodesInGroup("enemies"))
+		{
+			if (node is not Node2D enemy || enemy.IsQueuedForDeletion())
+			{
+				continue;
+			}
+
+			Vector2 toEnemy = enemy.GlobalPosition - GlobalPosition;
+			float distanceAlongAttack = toEnemy.Dot(attackDirection);
+			float distanceAcrossAttack = Mathf.Abs(
+				toEnemy.Dot(perpendicularDirection)
+			);
+			bool attackingKenopsia = _bossArenaActive && enemy is KenopsiaBoss;
+			float attackRange = attackingKenopsia
+				? 500.0f
+				: UltimateAttackRange;
+			float attackHalfWidth = attackingKenopsia
+				? 96.0f
+				: UltimateAttackHalfWidth;
+			if (distanceAlongAttack < 0.0f
+				|| distanceAlongAttack > attackRange
+				|| distanceAcrossAttack > attackHalfWidth)
+			{
+				continue;
+			}
+
+			if (enemy is KenopsiaBoss kenopsia && !kenopsia.IsDefeated)
+			{
+				kenopsia.TakeDamage(UltimateDamage, attackDirection);
+			}
+			else if (enemy is SlimeEnemy slime && !slime.IsDefeated)
+			{
+				slime.TakeDamage(UltimateDamage, attackDirection);
+			}
+			else if (enemy is BatEnemy bat && !bat.IsDefeated)
+			{
+				bat.TakeDamage(UltimateDamage, attackDirection);
+			}
+			else if (enemy is WormEnemy worm
+				&& !worm.IsDefeated
+				&& !worm.IsBuried)
+			{
+				worm.TakeDamage(UltimateDamage, attackDirection);
+			}
+		}
+	}
+
+	private void OnProjectileEnemyHit()
+	{
+		RegisterSuccessfulHit();
+	}
+
+	private void RegisterSuccessfulHit()
+	{
+		if (_ultimateHitCharge >= SuccessfulHitsForUltimate)
+		{
+			return;
+		}
+
+		_ultimateHitCharge++;
+		EmitSignal(SignalName.UltimateChargeChanged, _ultimateHitCharge);
 	}
 
 	private string GetIdleAnimationName()

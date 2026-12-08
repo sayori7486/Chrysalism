@@ -1,0 +1,144 @@
+[gd_scene format=3 uid="uid://dnlugeexlogyr"]
+
+[ext_resource type="Script" path="res://Scripts/BossOrb.cs" id="boss_orb_script"]
+[ext_resource type="Texture2D" uid="uid://i2vgdd2rnlww" path="res://Sprites/Boss/orb+horizontal.png" id="1_lejia"]
+[ext_resource type="Texture2D" uid="uid://dpk86fxffgnft" path="res://Sprites/Boss/orb+vertical.png" id="2_oc54v"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a441p"]
+atlas = ExtResource("1_lejia")
+region = Rect2(0, 0, 208, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y8fga"]
+atlas = ExtResource("1_lejia")
+region = Rect2(208, 0, 208, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l3tb2"]
+atlas = ExtResource("1_lejia")
+region = Rect2(416, 0, 208, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s6qfl"]
+atlas = ExtResource("1_lejia")
+region = Rect2(416, 0, 208, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6s0q7"]
+atlas = ExtResource("1_lejia")
+region = Rect2(624, 0, 208, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rcrg6"]
+atlas = ExtResource("1_lejia")
+region = Rect2(832, 0, 208, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kpcp5"]
+atlas = ExtResource("1_lejia")
+region = Rect2(1040, 0, 208, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ym05m"]
+atlas = ExtResource("2_oc54v")
+region = Rect2(0, 0, 20, 208)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72dnh"]
+atlas = ExtResource("2_oc54v")
+region = Rect2(20, 0, 20, 208)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rpf13"]
+atlas = ExtResource("2_oc54v")
+region = Rect2(40, 0, 20, 208)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_limrj"]
+atlas = ExtResource("2_oc54v")
+region = Rect2(40, 0, 20, 208)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fogvs"]
+atlas = ExtResource("2_oc54v")
+region = Rect2(60, 0, 20, 208)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6yg45"]
+atlas = ExtResource("2_oc54v")
+region = Rect2(80, 0, 20, 208)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qwwys"]
+atlas = ExtResource("2_oc54v")
+region = Rect2(100, 0, 20, 208)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xuphj"]
+atlas = ExtResource("2_oc54v")
+region = Rect2(0, 0, 20, 208)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mkerq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a441p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y8fga")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l3tb2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s6qfl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6s0q7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rcrg6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kpcp5")
+}],
+"loop": 1,
+"name": &"explosao_horizontal",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ym05m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_72dnh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rpf13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_limrj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fogvs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6yg45")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qwwys")
+}],
+"loop": 1,
+"name": &"explosao_vertical",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xuphj")
+}],
+"loop": 1,
+"name": &"normal",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_boss_orb"]
+radius = 24.0
+
+[node name="orbe_boss" type="Area2D" unique_id=484055393]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("boss_orb_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=845806442]
+scale = Vector2(0.25, 0.25)
+sprite_frames = SubResource("SpriteFrames_mkerq")
+animation = &"normal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_boss_orb")
