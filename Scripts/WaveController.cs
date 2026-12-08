@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
 
@@ -73,7 +73,7 @@ public partial class WaveController : Node2D
 	public bool TransitionToCastleOnCompletion { get; set; } = true;
 
 	[Export]
-	public string WavesCompleteObjectiveText { get; set; } = "Vá para o castelo.";
+	public string WavesCompleteObjectiveText { get; set; } = "V├í para o castelo.";
 
 	[Export]
 	public string WaveCollectibleLabel { get; set; } = "os itens";
@@ -585,7 +585,7 @@ public partial class WaveController : Node2D
 		_sayoriCat.GlobalPosition = SayoriFollowStartPosition;
 		_sayoriCat.Velocity = Vector2.Zero;
 		_inventoryHud?.SetObjectiveText(
-			"Vá até a parte de baixo do castelo e aperte E para sair.",
+			"V├í at├® a parte de baixo do castelo e aperte E para sair.",
 			showOverlay: true
 		);
 	}
@@ -951,7 +951,7 @@ public partial class WaveController : Node2D
 			return;
 		}
 
-		_emmi.GlobalPosition = position;
+		_emmi.GlobalPosition = new Vector2(0.0f, -75.0f);
 		_emmi.Visible = true;
 		Sprite2D emmiSprite = _emmi.GetNode<Sprite2D>("Sprite2D");
 		emmiSprite.Visible = true;
@@ -1156,7 +1156,7 @@ public partial class WaveController : Node2D
 		_betweenWaves = true;
 		_waveDelayRemaining = WaveIntervalSeconds;
 		_inventoryHud?.SetObjectiveText(
-			$"Onda {_waveNumber} concluída. Próxima onda em breve.",
+			$"Onda {_waveNumber} conclu├¡da. Pr├│xima onda em breve.",
 			showOverlay: false
 		);
 	}

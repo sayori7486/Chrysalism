@@ -1,10 +1,10 @@
-using Godot;
+﻿using Godot;
 
 public partial class BossHealthBar : CanvasLayer
 {
 	private const string FrameTexturePath = "res://Sprites/Boss/vida boss.png";
 	private const string FillTexturePath = "res://Sprites/Boss/vida boss_preencher.png";
-	private static readonly Vector2 BarPosition = new(160.0f, 18.0f);
+	private static readonly Vector2 BarPosition = new(160.0f, 162.0f);
 
 	private KenopsiaBoss _boss = null!;
 	private Sprite2D _frameSprite = null!;
@@ -54,6 +54,7 @@ public partial class BossHealthBar : CanvasLayer
 			Texture = _fillTexture,
 			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
 			Position = BarPosition,
+			ZIndex = 1,
 			Visible = false,
 		};
 		_frameSprite = new Sprite2D
@@ -61,6 +62,7 @@ public partial class BossHealthBar : CanvasLayer
 			Texture = frameTexture,
 			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
 			Position = BarPosition,
+			ZIndex = 0,
 			Visible = false,
 		};
 		AddChild(_fillSprite);

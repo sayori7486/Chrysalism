@@ -102,7 +102,8 @@ EnhancedSlimeScale = 1.35
 SpawnFinalWaveBoss = true
 FinalBossScale = 2.3
 FinalBossWanderSpeed = 10.0
-metadata/_edit_horizontal_guides_ = [-550.0]
+metadata/_edit_horizontal_guides_ = [-435.0, -73.0]
+metadata/_edit_vertical_guides_ = [0.0]
 
 [node name="SceneFadeIn" parent="." unique_id=910264121 instance=ExtResource("4_fade_in")]
 
@@ -123,7 +124,7 @@ y_sort_enabled = true
 [node name="FonteDark" type="AnimatedSprite2D" parent="Actors" unique_id=2087872714]
 position = Vector2(1, -5)
 sprite_frames = SubResource("SpriteFrames_mkerq")
-frame_progress = 0.40137374
+frame_progress = 0.5707203
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Actors/FonteDark" unique_id=1815418455]
 position = Vector2(604.1387, -65.27736)

@@ -128,7 +128,7 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_boss_orb"]
-radius = 14.0
+radius = 3.1622777
 
 [node name="orbe_boss" type="Area2D" unique_id=484055393]
 collision_layer = 0

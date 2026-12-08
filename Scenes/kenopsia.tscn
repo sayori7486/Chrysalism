@@ -375,7 +375,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"attack",
-"speed": 5.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -763,7 +763,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"default",
-"speed": 5.0
+"speed": 12.0
 }]
 
 [node name="Kenopsia" type="CharacterBody2D" unique_id=1441404191]
@@ -774,9 +774,7 @@ BossOrbScene = ExtResource("boss_orb_scene")
 position = Vector2(-122.66669, -69)
 scale = Vector2(0.8722222, 0.87222224)
 sprite_frames = SubResource("SpriteFrames_mkerq")
-animation = &"attack"
-frame = 6
-frame_progress = 0.5244345
+frame_progress = 0.3165812
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518799491]
 position = Vector2(2, -95)
@@ -795,7 +793,7 @@ z_index = 2
 position = Vector2(-122.667, -69)
 scale = Vector2(0.872, 0.872)
 sprite_frames = SubResource("SpriteFrames_c2a8f")
-frame_progress = 0.62690985
+frame_progress = 0.9057978
 
 [node name="BossHealthBar" type="CanvasLayer" parent="." unique_id=2094036371]
 script = ExtResource("boss_health_bar_script")

@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 
 public partial class BossOrb : Area2D
 {
@@ -148,18 +148,7 @@ public partial class BossOrb : Area2D
 			return;
 		}
 
-		if (body is StaticBody2D)
-		{
-			if (_isExplosive)
-			{
-				StartExplosion();
-			}
-			else
-			{
-				QueueFree();
-			}
 		}
-	}
 
 	private void StartExplosion()
 	{

@@ -1,12 +1,13 @@
-using Godot;
+﻿using Godot;
 
 public partial class KenopsiaBoss : CharacterBody2D
 {
 	private const int AttackStartFrame = 19;
 	private const int AttackEndFrame = 31;
-	private const float InitialAttackDelaySeconds = 1.5f;
-	private const float OrbSpawnOffsetX = -30.0f;
-	private const float OrbSpawnOffsetY = -20.0f;
+	private const float InitialAttackDelaySeconds = 1.0f;
+	private const int OrbCountPerAttack = 5;
+	private const float OrbSpreadDegrees = 30.0f;
+	private const float OrbScale = 2.5f;
 
 	[Signal]
 	public delegate void DefeatedEventHandler();
@@ -18,9 +19,10 @@ public partial class KenopsiaBoss : CharacterBody2D
 	public PackedScene BossOrbScene { get; set; } = null!;
 
 	[Export(PropertyHint.Range, "0.5,20,0.5")]
-	public float AttackCooldownSeconds { get; set; } = 3.0f;
+	public float AttackCooldownSeconds { get; set; } = 1.5f;
 
 	private AnimatedSprite2D _sprite = null!;
+	private AnimatedSprite2D _sprite2 = null!;
 	private Player _player = null!;
 	private readonly RandomNumberGenerator _random = new();
 	private StringName _nextOrbAnimation = "normal";
@@ -39,15 +41,28 @@ public partial class KenopsiaBoss : CharacterBody2D
 	public override void _Ready()
 	{
 		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		_sprite2 = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D2");
 		_player = GetTree().GetFirstNodeInGroup("player") as Player;
 		_random.Randomize();
 		_sprite.SpriteFrames.SetAnimationLoopMode(
 			"attack",
 			SpriteFrames.LoopMode.None
 		);
+		if (_sprite2 != null && _sprite.SpriteFrames != null)
+		{
+			_sprite2.SpriteFrames = (SpriteFrames)_sprite.SpriteFrames.Duplicate();
+			_sprite2.SpriteFrames.SetAnimationLoopMode(
+				"attack",
+				SpriteFrames.LoopMode.None
+			);
+		}
 		_sprite.FrameChanged += OnFrameChanged;
 		_sprite.AnimationFinished += OnAnimationFinished;
 		_sprite.Play("default");
+		if (_sprite2 != null)
+		{
+			_sprite2.Play("default");
+		}
 		Visible = false;
 		CollisionLayer = 0;
 		CollisionMask = 0;
@@ -110,6 +125,10 @@ public partial class KenopsiaBoss : CharacterBody2D
 		AddToGroup("enemies");
 		_attackCooldownRemaining = InitialAttackDelaySeconds;
 		_sprite.Play("default");
+		if (_sprite2 != null)
+		{
+			_sprite2.Play("default");
+		}
 		EmitSignal(SignalName.HealthChanged, _currentHealth, MaxHealth);
 		return true;
 	}
@@ -137,6 +156,10 @@ public partial class KenopsiaBoss : CharacterBody2D
 		_isDefeated = true;
 		_isActive = false;
 		_isAttacking = false;
+		if (_sprite2 != null)
+		{
+			_sprite2.Stop();
+		}
 		RemoveFromGroup("enemies");
 		CollisionLayer = 0;
 		SetCollisionShapesDisabled(true);
@@ -157,6 +180,12 @@ public partial class KenopsiaBoss : CharacterBody2D
 		_orbSpawnedForAttack = false;
 		_isAttacking = true;
 		_sprite.Play("attack");
+		_sprite.Frame = 0;
+		if (_sprite2 != null)
+		{
+			_sprite2.Play("attack");
+			_sprite2.Frame = 0;
+		}
 	}
 
 	private StringName GetRandomOrbAnimation()
@@ -194,6 +223,10 @@ public partial class KenopsiaBoss : CharacterBody2D
 		_isAttacking = false;
 		_attackCooldownRemaining = AttackCooldownSeconds;
 		_sprite.Play("default");
+		if (_sprite2 != null)
+		{
+			_sprite2.Play("default");
+		}
 	}
 
 	private void SpawnOrb()
@@ -202,17 +235,28 @@ public partial class KenopsiaBoss : CharacterBody2D
 			|| BossOrbScene == null
 			|| GetParent() is not Node2D actorParent)
 		{
-			GD.PushError("KenopsiaBoss could not spawn an attack orb.");
+			GD.PushError("KenopsiaBoss could not spawn attack orbs.");
 			return;
 		}
 
-		BossOrb orb = BossOrbScene.Instantiate<BossOrb>();
-		orb.AttackAnimation = _nextOrbAnimation;
-		orb.TargetPosition = _player.GlobalPosition;
-		orb.Position = actorParent.ToLocal(
-			GlobalPosition + new Vector2(OrbSpawnOffsetX, OrbSpawnOffsetY)
-		);
-		actorParent.AddChild(orb);
+		Vector2 spawnGlobalPosition = new Vector2(0.0f, -320.0f);
+		Vector2 spawnLocalPosition = actorParent.ToLocal(spawnGlobalPosition);
+		Vector2 toPlayer = (_player.GlobalPosition - spawnGlobalPosition).Normalized();
+
+		for (int i = 0; i < OrbCountPerAttack; i++)
+		{
+			float step = OrbCountPerAttack > 1 ? OrbSpreadDegrees / (OrbCountPerAttack - 1) : 0.0f;
+			float angleDeg = (i - (OrbCountPerAttack - 1) / 2.0f) * step;
+			Vector2 direction = toPlayer.Rotated(Mathf.DegToRad(angleDeg));
+			Vector2 target = spawnGlobalPosition + direction * 500.0f;
+
+			BossOrb orb = BossOrbScene.Instantiate<BossOrb>();
+			orb.AttackAnimation = _nextOrbAnimation;
+			orb.TargetPosition = target;
+			orb.Position = spawnLocalPosition;
+			orb.Scale = new Vector2(OrbScale, OrbScale);
+			actorParent.AddChild(orb);
+		}
 	}
 
 	private void SetCollisionShapesDisabled(bool disabled)
