@@ -95,9 +95,12 @@ public partial class GameOverScreen : CanvasLayer
 		await ToSignal(fade, Tween.SignalName.Finished);
 
 		GetTree().Paused = false;
+		SaveManager saveManager = GetNode<SaveManager>("/root/SaveManager");
+		saveManager.PrepareCheckpointRestore();
 		Error error = GetTree().ReloadCurrentScene();
 		if (error != Error.Ok)
 		{
+			saveManager.CancelCheckpointRestore();
 			GetTree().Paused = true;
 			_restartStarted = false;
 			GD.PushError($"GameOverScreen could not reload the current scene: {error}");

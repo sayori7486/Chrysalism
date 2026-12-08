@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
 
@@ -73,7 +73,7 @@ public partial class WaveController : Node2D
 	public bool TransitionToCastleOnCompletion { get; set; } = true;
 
 	[Export]
-	public string WavesCompleteObjectiveText { get; set; } = "Vá+í para o castelo.";
+	public string WavesCompleteObjectiveText { get; set; } = "VÃ¡ para o castelo.";
 
 	[Export]
 	public string WaveCollectibleLabel { get; set; } = "os itens";
@@ -168,6 +168,8 @@ public partial class WaveController : Node2D
 	private Node2D _emmi = null!;
 	private bool _emmiAvailable;
 	private bool _emmiDialogueStarted;
+	private bool _debugBossSpawn;
+	private bool _resumeBossCheckpoint;
 
 	public int CurrentWave => Mathf.Max(1, _waveNumber);
 
@@ -253,8 +255,8 @@ public partial class WaveController : Node2D
 		_inventoryHud = GetTree().GetFirstNodeInGroup("inventory_hud") as InventoryHUD;
 		_player = GetTree().GetFirstNodeInGroup("player") as Player;
 		_actors = GetNode<Node2D>("Actors");
-		// Garante que a animação da fonte toque nas cenas outside e outside_dark
-		var fonte = _actors.GetNodeOrNull<AnimatedSprite2D>("fonte");
+		// Garante que a animaï¿½ï¿½o da fonte toque nas cenas outside e outside_dark
+		var fonte = _actors.GetNodeOrNull<AnimatedSprite2D>("Fonte");
 		if (fonte != null)
 		{
 			fonte.Animation = "default";
@@ -355,19 +357,44 @@ public partial class WaveController : Node2D
 			return;
 		}
 
-		if (debugStartBoss)
+		SaveManager saveManager = GetNode<SaveManager>("/root/SaveManager");
+		string currentScenePath = GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
+		if (InteractWithEmmiAfterBoss
+			&& saveManager.TryGetPostBossCheckpoint(currentScenePath, out Vector2 emmiPosition))
+		{
+			_waveNumber = EnemiesPerWave.Length;
+			_wavesComplete = true;
+			_emmiAvailable = false;
+			RevealEmmiAt(emmiPosition);
+			_inventoryHud?.SetObjectiveText(
+				"Aproxime-se da Biscuit.",
+				showOverlay: true
+			);
+			if (PlayOutsideMusic)
+			{
+				_ = GetNode<MusicManager>("/root/MusicManager")
+					.TransitionToTrack(DeathPath, MusicFadeDuration);
+			}
+
+			return;
+		}
+
+		bool resumeBossCheckpoint = saveManager.ShouldResumeBossCheckpoint(currentScenePath);
+		if (debugStartBoss || resumeBossCheckpoint)
 		{
 			if (!SpawnFinalWaveBoss)
 			{
-				GD.PushError("The current scene is not configured for a final boss.");
+				GD.PushError("The current scene is not configured for a final boss checkpoint.");
 				return;
 			}
 
+			_debugBossSpawn = debugStartBoss;
+			_resumeBossCheckpoint = resumeBossCheckpoint;
 			Vector2 bossPosition = Vector2.Zero;
 			if (_kenopsiaBoss == null
 				&& !TryGetFinalBossSpawnPosition(out bossPosition))
 			{
-				GD.PushError("Could not find a safe position for the debug boss.");
+				GD.PushError("Could not find a safe position for the final boss.");
 				return;
 			}
 
@@ -375,7 +402,10 @@ public partial class WaveController : Node2D
 			_remainingEnemies = 1;
 			_remainingItems = 0;
 			_waveActive = true;
-			_inventoryHud?.SetObjectiveText("Chefe final de teste. Derrote-o.", showOverlay: false);
+			string objectiveText = debugStartBoss
+				? "Chefe final de teste. Derrote-o."
+				: "Chefe final. Derrote-o.";
+			_inventoryHud?.SetObjectiveText(objectiveText, showOverlay: false);
 			SpawnFinalBoss(bossPosition);
 			return;
 		}
@@ -602,7 +632,7 @@ public partial class WaveController : Node2D
 		_sayoriCat.GlobalPosition = SayoriFollowStartPosition;
 		_sayoriCat.Velocity = Vector2.Zero;
 		_inventoryHud?.SetObjectiveText(
-			"Vá até a parte de baixo do castelo e aperte E para sair.",
+			"VÃ¡ atÃ© a parte de baixo do castelo.",
 			showOverlay: true
 		);
 	}
@@ -824,6 +854,10 @@ public partial class WaveController : Node2D
 			{
 				GD.PushError("Could not activate the preplaced Kenopsia boss.");
 			}
+			else
+			{
+				SaveBossCheckpointIfNeeded();
+			}
 
 			return;
 		}
@@ -840,6 +874,7 @@ public partial class WaveController : Node2D
 		slime.KnockbackDurationSeconds = FinalBossKnockbackDurationSeconds;
 		slime.Scale = Vector2.One * FinalBossScale;
 		slime.Defeated += OnEnemyDefeated;
+		slime.Defeated += () => OnFinalBossDefeated(slime.GlobalPosition);
 		Vector2 bossDefeatPosition = position;
 		if (InteractWithEmmiAfterBoss)
 		{
@@ -848,7 +883,16 @@ public partial class WaveController : Node2D
 		}
 
 		_actors.AddChild(slime);
+		SaveBossCheckpointIfNeeded();
 		TransitionToFinalBossMusic();
+	}
+
+	private void SaveBossCheckpointIfNeeded()
+	{
+		if (!_resumeBossCheckpoint)
+		{
+			GetNode<SaveManager>("/root/SaveManager").SaveBossCheckpoint();
+		}
 	}
 
 	private void SpawnPendingFinalBoss()
@@ -894,7 +938,7 @@ public partial class WaveController : Node2D
 			return false;
 		}
 
-		boss.Defeated += OnBossDefeated;
+		boss.Defeated += () => OnBossDefeated(boss.GlobalPosition);
 		if (trackForWave)
 		{
 			boss.Defeated += OnEnemyDefeated;
@@ -915,9 +959,23 @@ public partial class WaveController : Node2D
 		return true;
 	}
 
-	private void OnBossDefeated()
+	private void OnBossDefeated(Vector2 bossPosition)
 	{
 		_player.SetBossArenaActive(false);
+		OnFinalBossDefeated(bossPosition);
+	}
+
+	private void OnFinalBossDefeated(Vector2 bossPosition)
+	{
+		SaveManager saveManager = GetNode<SaveManager>("/root/SaveManager");
+		if (InteractWithEmmiAfterBoss)
+		{
+			saveManager.SavePostBossCheckpoint(bossPosition);
+		}
+		else
+		{
+			saveManager.ClearBossCheckpoint();
+		}
 	}
 
 	private void TransitionToFinalBossMusic()
@@ -968,7 +1026,7 @@ public partial class WaveController : Node2D
 			return;
 		}
 
-		_emmi.GlobalPosition = new Vector2(0.0f, -75.0f);
+		_emmi.GlobalPosition = position;
 		_emmi.Visible = true;
 		Sprite2D emmiSprite = _emmi.GetNode<Sprite2D>("Sprite2D");
 		emmiSprite.Visible = true;
@@ -1173,7 +1231,7 @@ public partial class WaveController : Node2D
 		_betweenWaves = true;
 		_waveDelayRemaining = WaveIntervalSeconds;
 		_inventoryHud?.SetObjectiveText(
-			$"Onda {_waveNumber} conclu+¡da. Pr+¦xima onda em breve.",
+			$"Onda {_waveNumber} concluÃ­da. PrÃ³xima onda em breve.",
 			showOverlay: false
 		);
 	}

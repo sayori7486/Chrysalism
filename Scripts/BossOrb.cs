@@ -11,8 +11,8 @@ public partial class BossOrb : Area2D
 	[Export(PropertyHint.Range, "1,500,1")]
 	public float ExplosionTriggerRadius { get; set; } = 48.0f;
 
-	[Export(PropertyHint.Range, "1,500,1")]
-	public float ExplosionDamageRadius { get; set; } = 128.0f;
+	[Export(PropertyHint.Range, "0.1,2,0.05")]
+	public float ExplosionDamageDelaySeconds { get; set; } = 0.8f;
 
 	[Export(PropertyHint.Range, "1,20,1")]
 	public float LifetimeSeconds { get; set; } = 8.0f;
@@ -22,8 +22,14 @@ public partial class BossOrb : Area2D
 
 	private AnimatedSprite2D _sprite = null!;
 	private Player _player = null!;
+	private PlayerHealth _playerHealth = null!;
+	private CollisionShape2D _playerCollisionNode = null!;
+	private RectangleShape2D _playerCollisionShape = null!;
 	private Vector2 _direction;
+	private Vector2 _explosionHalfExtents;
+	private float _travelDistanceRemaining;
 	private float _lifetimeRemaining;
+	private float _explosionDamageDelayRemaining;
 	private bool _isExplosive;
 	private bool _isExploding;
 	private bool _damageApplied;
@@ -42,8 +48,8 @@ public partial class BossOrb : Area2D
 			|| Damage <= 0.0f
 			|| !float.IsFinite(ExplosionTriggerRadius)
 			|| ExplosionTriggerRadius <= 0.0f
-			|| !float.IsFinite(ExplosionDamageRadius)
-			|| ExplosionDamageRadius <= 0.0f
+			|| !float.IsFinite(ExplosionDamageDelaySeconds)
+			|| ExplosionDamageDelaySeconds <= 0.0f
 			|| !float.IsFinite(LifetimeSeconds)
 			|| LifetimeSeconds <= 0.0f)
 		{
@@ -59,11 +65,27 @@ public partial class BossOrb : Area2D
 			return;
 		}
 
-		_direction = (TargetPosition - GlobalPosition).Normalized();
-		if (_direction.LengthSquared() <= Mathf.Epsilon)
+		_playerHealth = _player.GetNodeOrNull<PlayerHealth>("Health")!;
+		_playerCollisionNode = _player.GetNodeOrNull<CollisionShape2D>("CollisionShape2D")!;
+		if (_playerHealth == null
+			|| _playerCollisionNode?.Shape is not RectangleShape2D playerShape)
 		{
-			_direction = Vector2.Down;
+			GD.PushError("BossOrb requires the player's health and rectangular collision shape.");
+			QueueFree();
+			return;
 		}
+		_playerCollisionShape = playerShape;
+
+		Vector2 targetOffset = TargetPosition - GlobalPosition;
+		_travelDistanceRemaining = targetOffset.Length();
+		if (_travelDistanceRemaining <= Mathf.Epsilon)
+		{
+			GD.PushError("BossOrb requires a target position different from its spawn position.");
+			QueueFree();
+			return;
+		}
+
+		_direction = targetOffset / _travelDistanceRemaining;
 
 		if (!IsSupportedAnimation(AttackAnimation)
 			|| !_sprite.SpriteFrames.HasAnimation(AttackAnimation))
@@ -71,6 +93,21 @@ public partial class BossOrb : Area2D
 			GD.PushError($"BossOrb has an unsupported attack animation: {AttackAnimation}.");
 			QueueFree();
 			return;
+		}
+
+		if (_isExplosive)
+		{
+			int frameCount = _sprite.SpriteFrames.GetFrameCount(AttackAnimation);
+			double animationSpeed = _sprite.SpriteFrames.GetAnimationSpeed(AttackAnimation);
+			if (frameCount <= 0
+				|| !double.IsFinite(animationSpeed)
+				|| animationSpeed <= 0.0f
+				|| ExplosionDamageDelaySeconds >= frameCount / animationSpeed)
+			{
+				GD.PushError("BossOrb explosion damage delay must fit within its animation.");
+				QueueFree();
+				return;
+			}
 		}
 
 		_sprite.AnimationFinished += OnAnimationFinished;
@@ -84,6 +121,10 @@ public partial class BossOrb : Area2D
 				AttackAnimation,
 				SpriteFrames.LoopMode.None
 			);
+			_explosionHalfExtents =
+				_sprite.SpriteFrames.GetFrameTexture(AttackAnimation, 0).GetSize()
+				* _sprite.GlobalScale
+				* 0.5f;
 		}
 		else
 		{
@@ -100,6 +141,10 @@ public partial class BossOrb : Area2D
 		{
 			if (_isExploding)
 			{
+				_explosionDamageDelayRemaining = Mathf.Max(
+					0.0f,
+					_explosionDamageDelayRemaining - (float)delta
+				);
 				TryApplyExplosionDamage();
 			}
 
@@ -121,12 +166,30 @@ public partial class BossOrb : Area2D
 			return;
 		}
 
-		GlobalPosition += _direction * Speed * (float)delta;
+		float travelDistance = Mathf.Min(
+			_travelDistanceRemaining,
+			Speed * (float)delta
+		);
+		GlobalPosition += _direction * travelDistance;
+		_travelDistanceRemaining -= travelDistance;
 		if (_isExplosive
 			&& GlobalPosition.DistanceTo(_player.GlobalPosition)
 				<= ExplosionTriggerRadius)
 		{
 			StartExplosion();
+			return;
+		}
+
+		if (_travelDistanceRemaining <= Mathf.Epsilon)
+		{
+			if (_isExplosive)
+			{
+				StartExplosion();
+			}
+			else
+			{
+				QueueFree();
+			}
 		}
 	}
 
@@ -137,7 +200,6 @@ public partial class BossOrb : Area2D
 			if (_isExplosive)
 			{
 				StartExplosion();
-				TryApplyExplosionDamage();
 			}
 			else
 			{
@@ -147,8 +209,7 @@ public partial class BossOrb : Area2D
 
 			return;
 		}
-
-		}
+	}
 
 	private void StartExplosion()
 	{
@@ -158,21 +219,34 @@ public partial class BossOrb : Area2D
 		}
 
 		_isExploding = true;
+		_explosionDamageDelayRemaining = ExplosionDamageDelaySeconds;
 		_sprite.Play(AttackAnimation);
-		TryApplyExplosionDamage();
 	}
 
 	private void TryApplyExplosionDamage()
 	{
 		if (_player == null
 			|| _damageApplied
-			|| GlobalPosition.DistanceTo(_player.GlobalPosition)
-				> ExplosionDamageRadius)
+			|| _explosionDamageDelayRemaining > 0.0f
+			|| !PlayerOverlapsExplosion())
 		{
 			return;
 		}
 
 		ApplyDamage();
+	}
+
+	private bool PlayerOverlapsExplosion()
+	{
+		Vector2 explosionHalfExtents = AttackAnimation == "explosao_horizontal"
+			? _explosionHalfExtents
+			: new Vector2(_explosionHalfExtents.Y, _explosionHalfExtents.X);
+		Vector2 playerHalfExtents =
+			_playerCollisionShape.Size * _playerCollisionNode.GlobalScale * 0.5f;
+		Vector2 distance = _playerCollisionNode.GlobalPosition - GlobalPosition;
+
+		return Mathf.Abs(distance.X) <= explosionHalfExtents.X + playerHalfExtents.X
+			&& Mathf.Abs(distance.Y) <= explosionHalfExtents.Y + playerHalfExtents.Y;
 	}
 
 	private void ApplyDamage()
@@ -182,15 +256,8 @@ public partial class BossOrb : Area2D
 			return;
 		}
 
-		PlayerHealth health = _player.GetNodeOrNull<PlayerHealth>("Health")!;
-		if (health == null)
-		{
-			GD.PushError("BossOrb could not find the player's health component.");
-			return;
-		}
-
 		_damageApplied = true;
-		health.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(Damage)));
+		_playerHealth.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(Damage)));
 	}
 
 	private void OnAnimationFinished()

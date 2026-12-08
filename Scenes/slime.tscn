@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://spv4a2ltn080"]
 
-[ext_resource type="Texture2D" uid="uid://v26k4cg36jhi" path="res://Sprites/Slime/slime-Sheet.png" id="1_f4si1"]
-[ext_resource type="Texture2D" uid="uid://bweuspuiqmltl" path="res://Sprites/Slime/slime andando 0.png" id="2_5gljc"]
-[ext_resource type="Texture2D" uid="uid://jwnhmom7ibl2" path="res://Sprites/Slime/slime andando 1.png" id="3_vblni"]
-[ext_resource type="Texture2D" uid="uid://cpktncnwdgf" path="res://Sprites/Slime/slime andando 2.png" id="4_e388w"]
-[ext_resource type="Texture2D" uid="uid://b1vbsua7gm52r" path="res://Sprites/Slime/slime andando 3.png" id="5_r4o34"]
+[ext_resource type="Texture2D" uid="uid://v26k4cg36jhi" path="res://Sprites/Inimigos/Slime/slime-Sheet.png" id="1_f4si1"]
+[ext_resource type="Texture2D" uid="uid://bweuspuiqmltl" path="res://Sprites/Inimigos/Slime/slime andando 0.png" id="2_5gljc"]
+[ext_resource type="Texture2D" uid="uid://jwnhmom7ibl2" path="res://Sprites/Inimigos/Slime/slime andando 1.png" id="3_vblni"]
+[ext_resource type="Texture2D" uid="uid://cpktncnwdgf" path="res://Sprites/Inimigos/Slime/slime andando 2.png" id="4_e388w"]
+[ext_resource type="Texture2D" uid="uid://b1vbsua7gm52r" path="res://Sprites/Inimigos/Slime/slime andando 3.png" id="5_r4o34"]
 [ext_resource type="Script" uid="uid://b7plo6bkt6r28" path="res://Scripts/SlimeEnemy.cs" id="6_slime_enemy"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_y26kt"]

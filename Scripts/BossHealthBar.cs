@@ -69,7 +69,10 @@ public partial class BossHealthBar : CanvasLayer
 		AddChild(_frameSprite);
 
 		_boss.HealthChanged += UpdateHealth;
-		UpdateHealth(_boss.CurrentHealth, _boss.MaxHealth);
+		if (_boss.MaxHealth > 0.0f)
+		{
+			UpdateHealth(_boss.CurrentHealth, _boss.MaxHealth);
+		}
 	}
 
 	public override void _ExitTree()

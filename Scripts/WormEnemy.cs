@@ -209,10 +209,9 @@ public partial class WormEnemy : CharacterBody2D
 			return;
 		}
 
-		Node parent = GetParent();
-		if (parent == null)
+		if (GetParent() is not Node2D parent)
 		{
-			GD.PushError("WormEnemy cannot launch an orb without a parent node.");
+			GD.PushError("WormEnemy cannot launch an orb without a Node2D parent.");
 			return;
 		}
 
@@ -223,8 +222,8 @@ public partial class WormEnemy : CharacterBody2D
 		}
 
 		WormOrb orb = OrbScene.Instantiate<WormOrb>();
+		orb.Position = parent.ToLocal(GlobalPosition + direction * OrbSpawnDistance);
 		parent.AddChild(orb);
-		orb.GlobalPosition = GlobalPosition + direction * OrbSpawnDistance;
 		orb.Launch(direction);
 	}
 

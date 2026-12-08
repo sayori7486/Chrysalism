@@ -770,6 +770,9 @@ animations = [{
 script = ExtResource("kenopsia_boss_script")
 BossOrbScene = ExtResource("boss_orb_scene")
 
+[node name="OrbSpawnPoint" type="Marker2D" parent="."]
+position = Vector2(-120, 424)
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1422666920]
 position = Vector2(-122.66669, -69)
 scale = Vector2(0.8722222, 0.87222224)

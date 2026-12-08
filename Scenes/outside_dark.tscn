@@ -124,8 +124,6 @@ y_sort_enabled = true
 [node name="FonteDark" type="AnimatedSprite2D" parent="Actors" unique_id=2087872714]
 position = Vector2(0, 3)
 sprite_frames = SubResource("SpriteFrames_mkerq")
-animation = "default"
-playing = true
 frame_progress = 0.5707203
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Actors/FonteDark" unique_id=1815418455]
@@ -281,7 +279,6 @@ CameraLimits = Rect2(-576, -448, 1152, 896)
 [node name="Cat_rubi" parent="Actors" unique_id=298740252 instance=ExtResource("7_cat_rubi")]
 position = Vector2(-14, -270)
 WaitForDialogueBeforeFollowing = false
-FetchItemsForPlayer = false
 
 [node name="cat_sayori" parent="Actors" unique_id=760190840 instance=ExtResource("8_cat_sayori")]
 position = Vector2(14, -280)

@@ -15,7 +15,7 @@ public partial class Player : CharacterBody2D
 	private const float UltimateDamage = 5.0f;
 	private const float UltimateAttackRange = 80.0f;
 	private const float UltimateAttackHalfWidth = 22.0f;
-	private const float UltimateHorizontalSpriteOffset = 46.0f;
+	private const float UltimateHorizontalSpriteOffset = 101.0f;
 	private const float UltimateVerticalSpriteOffset = 6.0f;
 	private const float BossArenaCameraMinimumY = -550.0f;
 

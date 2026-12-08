@@ -5,7 +5,8 @@ Jogo 2D de aventura narrativa desenvolvido em Godot com C#. Explore os cenários
 ## Requisitos
 
 - Godot 4.7.2 com suporte a C#/.NET
-- .NET 8 SDK
+- .NET 8 SDK para desktop
+- .NET 9 SDK para compilações Android
 
 ## Como executar
 
@@ -28,7 +29,7 @@ dotnet build "Mundo de Penny.csproj"
 | Dash | Shift |
 | Pausar/voltar | Esc |
 
-Ao escolher **Jogar**, os slots vazios aparecem como **+**: selecione um para criar um save e iniciar uma partida. Selecione um slot ocupado para continuar; use o **X** no canto superior direito do slot para apagá-lo. O progresso é salvo automaticamente durante o jogo, ao trocar de cena e antes de voltar ao menu ou sair. Continuar restaura a cena, posição e vida do jogador, além dos itens fixos já coletados nela. As ondas de inimigos recomeçam do início ao continuar uma cena com combate.
+Ao escolher **Jogar**, os slots vazios aparecem como **+**: selecione um para criar um save e iniciar uma partida. Selecione um slot ocupado para continuar; use o **X** no canto superior direito do slot para apagá-lo. O progresso é salvo automaticamente durante o jogo, ao trocar de cena e antes de voltar ao menu ou sair. Continuar restaura a cena, posição e vida do jogador, além dos itens fixos já coletados nela. As ondas comuns recomeçam do início ao continuar uma cena com combate; um checkpoint ativo retoma a luta contra o chefe, e após derrotá-lo o jogo retoma a interação com Emmi.
 
 Durante o jogo, **Esc** abre ou fecha a pausa. O menu de pausa oferece **Opções**, **Menu principal** e **Sair**. Em **Opções**, ajuste volume e tela cheia. No menu principal, **Esc** fecha as telas de opções/créditos.
 

@@ -2,12 +2,12 @@
 
 public partial class KenopsiaBoss : CharacterBody2D
 {
-	private const int AttackStartFrame = 19;
-	private const int AttackEndFrame = 31;
+	private const int FirstOrbVolleyFrame = 19;
+	private const int SecondOrbVolleyFrame = 25;
 	private const float InitialAttackDelaySeconds = 1.0f;
-	private const int OrbCountPerAttack = 5;
+	private const int OrbCountPerVolley = 7;
 	private const float OrbSpreadDegrees = 30.0f;
-	private const float OrbScale = 2.5f;
+	private const float OrbTravelDistance = 500.0f;
 
 	[Signal]
 	public delegate void DefeatedEventHandler();
@@ -23,6 +23,7 @@ public partial class KenopsiaBoss : CharacterBody2D
 
 	private AnimatedSprite2D _sprite = null!;
 	private AnimatedSprite2D _sprite2 = null!;
+	private Marker2D _orbSpawnPoint = null!;
 	private Player _player = null!;
 	private readonly RandomNumberGenerator _random = new();
 	private StringName _nextOrbAnimation = "normal";
@@ -30,7 +31,7 @@ public partial class KenopsiaBoss : CharacterBody2D
 	private float _attackCooldownRemaining;
 	private bool _isActive;
 	private bool _isAttacking;
-	private bool _orbSpawnedForAttack;
+	private int _orbVolleysSpawned;
 	private bool _isDefeated;
 
 	public bool IsActive => _isActive;
@@ -42,6 +43,7 @@ public partial class KenopsiaBoss : CharacterBody2D
 	{
 		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 		_sprite2 = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D2");
+		_orbSpawnPoint = GetNodeOrNull<Marker2D>("OrbSpawnPoint")!;
 		_player = GetTree().GetFirstNodeInGroup("player") as Player;
 		_random.Randomize();
 		_sprite.SpriteFrames.SetAnimationLoopMode(
@@ -59,6 +61,11 @@ public partial class KenopsiaBoss : CharacterBody2D
 		_sprite.FrameChanged += OnFrameChanged;
 		_sprite.AnimationFinished += OnAnimationFinished;
 		_sprite.Play("default");
+		if (_orbSpawnPoint == null)
+		{
+			GD.PushError("KenopsiaBoss requires an OrbSpawnPoint marker.");
+		}
+
 		if (_sprite2 != null)
 		{
 			_sprite2.Play("default");
@@ -107,6 +114,12 @@ public partial class KenopsiaBoss : CharacterBody2D
 		if (BossOrbScene == null)
 		{
 			GD.PushError("KenopsiaBoss has no BossOrbScene assigned.");
+			return false;
+		}
+
+		if (_orbSpawnPoint == null)
+		{
+			GD.PushError("KenopsiaBoss has no OrbSpawnPoint marker.");
 			return false;
 		}
 
@@ -175,7 +188,7 @@ public partial class KenopsiaBoss : CharacterBody2D
 
 	private void StartAttack()
 	{
-		if (_player == null || BossOrbScene == null)
+		if (_player == null || BossOrbScene == null || _orbSpawnPoint == null)
 		{
 			GD.PushError("KenopsiaBoss cannot attack without its player and orb scene.");
 			_attackCooldownRemaining = AttackCooldownSeconds;
@@ -183,7 +196,7 @@ public partial class KenopsiaBoss : CharacterBody2D
 		}
 
 		_nextOrbAnimation = GetRandomOrbAnimation();
-		_orbSpawnedForAttack = false;
+		_orbVolleysSpawned = 0;
 		_isAttacking = true;
 		_sprite.Play("attack");
 		_sprite.Frame = 0;
@@ -208,15 +221,21 @@ public partial class KenopsiaBoss : CharacterBody2D
 	{
 		if (!_isActive
 			|| !_isAttacking
-			|| _orbSpawnedForAttack
-			|| _sprite.Frame < AttackStartFrame
-			|| _sprite.Frame > AttackEndFrame)
+			|| _orbVolleysSpawned >= 2)
 		{
 			return;
 		}
 
-		_orbSpawnedForAttack = true;
-		SpawnOrb();
+		int targetFrame = _orbVolleysSpawned == 0
+			? FirstOrbVolleyFrame
+			: SecondOrbVolleyFrame;
+		if (_sprite.Frame < targetFrame)
+		{
+			return;
+		}
+
+		_orbVolleysSpawned++;
+		SpawnOrbFan();
 	}
 
 	private void OnAnimationFinished()
@@ -238,32 +257,43 @@ public partial class KenopsiaBoss : CharacterBody2D
 		}
 	}
 
-	private void SpawnOrb()
+	private void SpawnOrbFan()
 	{
 		if (_player == null
 			|| BossOrbScene == null
+			|| _orbSpawnPoint == null
 			|| GetParent() is not Node2D actorParent)
 		{
 			GD.PushError("KenopsiaBoss could not spawn attack orbs.");
 			return;
 		}
 
-		Vector2 spawnGlobalPosition = new Vector2(0.0f, -320.0f);
+		Vector2 spawnGlobalPosition = _orbSpawnPoint.GlobalPosition;
 		Vector2 spawnLocalPosition = actorParent.ToLocal(spawnGlobalPosition);
-		Vector2 toPlayer = (_player.GlobalPosition - spawnGlobalPosition).Normalized();
-
-		for (int i = 0; i < OrbCountPerAttack; i++)
+		Vector2 toPlayer = _player.GlobalPosition - spawnGlobalPosition;
+		if (toPlayer.LengthSquared() <= Mathf.Epsilon)
 		{
-			float step = OrbCountPerAttack > 1 ? OrbSpreadDegrees / (OrbCountPerAttack - 1) : 0.0f;
-			float angleDeg = (i - (OrbCountPerAttack - 1) / 2.0f) * step;
+			toPlayer = Vector2.Down;
+		}
+		else
+		{
+			toPlayer = toPlayer.Normalized();
+		}
+
+		float step = OrbCountPerVolley > 1
+			? OrbSpreadDegrees / (OrbCountPerVolley - 1)
+			: 0.0f;
+
+		for (int i = 0; i < OrbCountPerVolley; i++)
+		{
+			float angleDeg = (i - (OrbCountPerVolley - 1) / 2.0f) * step;
 			Vector2 direction = toPlayer.Rotated(Mathf.DegToRad(angleDeg));
-			Vector2 target = spawnGlobalPosition + direction * 500.0f;
+			Vector2 target = spawnGlobalPosition + direction * OrbTravelDistance;
 
 			BossOrb orb = BossOrbScene.Instantiate<BossOrb>();
 			orb.AttackAnimation = _nextOrbAnimation;
 			orb.TargetPosition = target;
 			orb.Position = spawnLocalPosition;
-			orb.Scale = new Vector2(OrbScale, OrbScale);
 			actorParent.AddChild(orb);
 		}
 	}

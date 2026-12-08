@@ -107,3 +107,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 textures/default_filters/use_nearest_mipmap_filter=true
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)
+
+[layer_names]
+
+2d_physics/layer_5="Boss Orb Target"

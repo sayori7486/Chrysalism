@@ -11,6 +11,7 @@ public partial class SaveManager : Node
 	private int _activeSlot = -1;
 	private string _lastObservedScenePath = string.Empty;
 	private string _pendingRestoreScenePath = string.Empty;
+	private string _sessionBossCheckpointScenePath = string.Empty;
 	private float _autosaveRemaining;
 	private bool _restorePending;
 
@@ -54,12 +55,26 @@ public partial class SaveManager : Node
 	private void OnSceneChanged()
 	{
 		Node scene = GetTree().CurrentScene;
-		if (_activeSlot < 0 || scene == null)
+		if (scene == null)
 		{
 			return;
 		}
 
 		string scenePath = scene.SceneFilePath;
+		if (!string.IsNullOrWhiteSpace(_sessionBossCheckpointScenePath)
+			&& scenePath != _sessionBossCheckpointScenePath
+			&& scenePath != MainMenuScenePath
+			&& scenePath != CreditsScenePath
+			&& !scenePath.EndsWith("/game_over.tscn"))
+		{
+			_sessionBossCheckpointScenePath = string.Empty;
+		}
+
+		if (_activeSlot < 0)
+		{
+			return;
+		}
+
 		if (scenePath == _lastObservedScenePath && !_restorePending)
 		{
 			return;
@@ -67,6 +82,14 @@ public partial class SaveManager : Node
 
 		_lastObservedScenePath = scenePath;
 		_autosaveRemaining = AutosaveIntervalSeconds;
+		if (!string.IsNullOrWhiteSpace(scenePath)
+			&& scenePath != MainMenuScenePath
+			&& scenePath != CreditsScenePath
+			&& !scenePath.EndsWith("/game_over.tscn"))
+		{
+			ClearStageCheckpointsForOtherScene(scenePath);
+		}
+
 		if (scenePath.Length == 0
 			|| scenePath == MainMenuScenePath
 			|| scenePath == CreditsScenePath
@@ -119,12 +142,226 @@ public partial class SaveManager : Node
 
 	public void SaveBossCheckpoint()
 	{
+		Node scene = GetTree().CurrentScene;
+		string scenePath = scene?.SceneFilePath ?? string.Empty;
+		if (string.IsNullOrWhiteSpace(scenePath))
+		{
+			GD.PushError("SaveManager cannot create a boss checkpoint without a current scene.");
+			return;
+		}
+
+		if (_activeSlot < 0)
+		{
+			_sessionBossCheckpointScenePath = scenePath;
+			return;
+		}
+
+		SaveCurrentCheckpoint();
+
+		var config = new ConfigFile();
+		Error loadError = config.Load(GetSlotPath(_activeSlot));
+		if (loadError != Error.Ok)
+		{
+			GD.PushError($"Could not mark the boss checkpoint for slot {_activeSlot + 1}: {loadError}");
+			return;
+		}
+
+		if (config.GetValue("save", "scene_path", "").AsString() != scenePath)
+		{
+			GD.PushError("SaveManager could not mark a boss checkpoint that was not saved.");
+			return;
+		}
+
+		config.SetValue("save", "boss_checkpoint_scene_path", scenePath);
+		Error saveError = config.Save(GetSlotPath(_activeSlot));
+		if (saveError != Error.Ok)
+		{
+			GD.PushError($"Could not save the boss checkpoint for slot {_activeSlot + 1}: {saveError}");
+			return;
+		}
+	}
+
+	public bool SavePostBossCheckpoint(Vector2 emmiPosition)
+	{
+		if (_activeSlot < 0)
+		{
+			_sessionBossCheckpointScenePath = string.Empty;
+			return false;
+		}
+
+		if (!float.IsFinite(emmiPosition.X) || !float.IsFinite(emmiPosition.Y))
+		{
+			GD.PushError("SaveManager cannot save an invalid post-boss position.");
+			return false;
+		}
+
+		Node scene = GetTree().CurrentScene;
+		string scenePath = scene?.SceneFilePath ?? string.Empty;
+		if (string.IsNullOrWhiteSpace(scenePath))
+		{
+			GD.PushError("SaveManager cannot create a post-boss checkpoint without a current scene.");
+			return false;
+		}
+
+		SaveCurrentCheckpoint();
+
+		var config = new ConfigFile();
+		Error loadError = config.Load(GetSlotPath(_activeSlot));
+		if (loadError != Error.Ok)
+		{
+			GD.PushError($"Could not mark the post-boss checkpoint for slot {_activeSlot + 1}: {loadError}");
+			return false;
+		}
+
+		if (config.GetValue("save", "scene_path", "").AsString() != scenePath)
+		{
+			GD.PushError("SaveManager could not mark a post-boss checkpoint that was not saved.");
+			return false;
+		}
+
+		config.SetValue("save", "boss_checkpoint_scene_path", "");
+		config.SetValue("save", "post_boss_checkpoint_scene_path", scenePath);
+		config.SetValue("save", "post_boss_emmi_position_x", emmiPosition.X);
+		config.SetValue("save", "post_boss_emmi_position_y", emmiPosition.Y);
+		Error saveError = config.Save(GetSlotPath(_activeSlot));
+		if (saveError != Error.Ok)
+		{
+			GD.PushError($"Could not save the post-boss checkpoint for slot {_activeSlot + 1}: {saveError}");
+			return false;
+		}
+
+		_sessionBossCheckpointScenePath = string.Empty;
+		return true;
+	}
+
+	public bool TryGetPostBossCheckpoint(string scenePath, out Vector2 emmiPosition)
+	{
+		emmiPosition = Vector2.Zero;
+		if (_activeSlot < 0 || string.IsNullOrWhiteSpace(scenePath))
+		{
+			return false;
+		}
+
+		var config = new ConfigFile();
+		Error loadError = config.Load(GetSlotPath(_activeSlot));
+		if (loadError != Error.Ok)
+		{
+			if (loadError != Error.FileNotFound)
+			{
+				GD.PushError($"Could not check the post-boss checkpoint for slot {_activeSlot + 1}: {loadError}");
+			}
+
+			return false;
+		}
+
+		if (config.GetValue("save", "post_boss_checkpoint_scene_path", "").AsString() != scenePath)
+		{
+			return false;
+		}
+
+		float x = (float)config.GetValue("save", "post_boss_emmi_position_x", 0.0).AsDouble();
+		float y = (float)config.GetValue("save", "post_boss_emmi_position_y", 0.0).AsDouble();
+		if (!float.IsFinite(x) || !float.IsFinite(y))
+		{
+			GD.PushError($"Save slot {_activeSlot + 1} contains an invalid post-boss position.");
+			return false;
+		}
+
+		emmiPosition = new Vector2(x, y);
+		return true;
+	}
+
+	public bool ShouldResumeBossCheckpoint(string scenePath)
+	{
+		if (string.IsNullOrWhiteSpace(scenePath))
+		{
+			return false;
+		}
+
+		if (_sessionBossCheckpointScenePath == scenePath)
+		{
+			return true;
+		}
+
+		if (_activeSlot < 0)
+		{
+			return false;
+		}
+
+		var config = new ConfigFile();
+		Error loadError = config.Load(GetSlotPath(_activeSlot));
+		if (loadError != Error.Ok)
+		{
+			if (loadError != Error.FileNotFound)
+			{
+				GD.PushError($"Could not check the boss checkpoint for slot {_activeSlot + 1}: {loadError}");
+			}
+
+			return false;
+		}
+
+		return config.GetValue("save", "boss_checkpoint_scene_path", "").AsString() == scenePath;
+	}
+
+	public void PrepareCheckpointRestore()
+	{
 		if (_activeSlot < 0)
 		{
 			return;
 		}
 
-		SaveCurrentCheckpoint();
+		Node scene = GetTree().CurrentScene;
+		string scenePath = scene?.SceneFilePath ?? string.Empty;
+		if (string.IsNullOrWhiteSpace(scenePath))
+		{
+			return;
+		}
+
+		var config = new ConfigFile();
+		Error loadError = config.Load(GetSlotPath(_activeSlot));
+		if (loadError != Error.Ok)
+		{
+			GD.PushError($"Could not prepare checkpoint restore for slot {_activeSlot + 1}: {loadError}");
+			return;
+		}
+
+		if (config.GetValue("save", "scene_path", "").AsString() != scenePath)
+		{
+			return;
+		}
+
+		_restorePending = true;
+		_pendingRestoreScenePath = scenePath;
+	}
+
+	public void CancelCheckpointRestore()
+	{
+		_restorePending = false;
+		_pendingRestoreScenePath = string.Empty;
+	}
+
+	public void ClearBossCheckpoint()
+	{
+		_sessionBossCheckpointScenePath = string.Empty;
+		if (_activeSlot < 0)
+		{
+			return;
+		}
+
+		var config = new ConfigFile();
+		Error loadError = config.Load(GetSlotPath(_activeSlot));
+		if (loadError != Error.Ok)
+		{
+			GD.PushError($"Could not clear the boss checkpoint for slot {_activeSlot + 1}: {loadError}");
+			return;
+		}
+
+		config.SetValue("save", "boss_checkpoint_scene_path", "");
+		Error saveError = config.Save(GetSlotPath(_activeSlot));
+		if (saveError != Error.Ok)
+		{
+			GD.PushError($"Could not clear the boss checkpoint for slot {_activeSlot + 1}: {saveError}");
+		}
 	}
 
 	public bool HasSave(int slot)
@@ -169,6 +406,7 @@ public partial class SaveManager : Node
 		}
 
 		_activeSlot = slot;
+		_sessionBossCheckpointScenePath = string.Empty;
 		_lastObservedScenePath = PrologueScenePath;
 		_restorePending = false;
 		_pendingRestoreScenePath = string.Empty;
@@ -199,6 +437,7 @@ public partial class SaveManager : Node
 		}
 
 		_activeSlot = slot;
+		_sessionBossCheckpointScenePath = string.Empty;
 		_restorePending = true;
 		_pendingRestoreScenePath = scenePath;
 		bool changed = ChangeToScene(scenePath);
@@ -231,6 +470,7 @@ public partial class SaveManager : Node
 		if (_activeSlot == slot)
 		{
 			_activeSlot = -1;
+			_sessionBossCheckpointScenePath = string.Empty;
 		}
 
 		return true;
@@ -271,6 +511,13 @@ public partial class SaveManager : Node
 		{
 			GD.PushError($"Could not update save slot {slot + 1}: {loadError}");
 			return;
+		}
+
+		string previousScenePath = config.GetValue("save", "scene_path", "").AsString();
+		if (previousScenePath != scenePath)
+		{
+			config.SetValue("save", "boss_checkpoint_scene_path", "");
+			config.SetValue("save", "post_boss_checkpoint_scene_path", "");
 		}
 
 		config.SetValue("save", "scene_path", scenePath);
@@ -320,6 +567,47 @@ public partial class SaveManager : Node
 		if (saveError != Error.Ok)
 		{
 			GD.PushError($"Could not save checkpoint for slot {slot + 1}: {saveError}");
+		}
+	}
+
+	private void ClearStageCheckpointsForOtherScene(string scenePath)
+	{
+		var config = new ConfigFile();
+		Error loadError = config.Load(GetSlotPath(_activeSlot));
+		if (loadError != Error.Ok)
+		{
+			if (loadError != Error.FileNotFound)
+			{
+				GD.PushError($"Could not update stage checkpoints for slot {_activeSlot + 1}: {loadError}");
+			}
+
+			return;
+		}
+
+		bool changed = false;
+		string bossScenePath = config.GetValue("save", "boss_checkpoint_scene_path", "").AsString();
+		if (!string.IsNullOrWhiteSpace(bossScenePath) && bossScenePath != scenePath)
+		{
+			config.SetValue("save", "boss_checkpoint_scene_path", "");
+			changed = true;
+		}
+
+		string postBossScenePath = config.GetValue("save", "post_boss_checkpoint_scene_path", "").AsString();
+		if (!string.IsNullOrWhiteSpace(postBossScenePath) && postBossScenePath != scenePath)
+		{
+			config.SetValue("save", "post_boss_checkpoint_scene_path", "");
+			changed = true;
+		}
+
+		if (!changed)
+		{
+			return;
+		}
+
+		Error saveError = config.Save(GetSlotPath(_activeSlot));
+		if (saveError != Error.Ok)
+		{
+			GD.PushError($"Could not clear stale stage checkpoints for slot {_activeSlot + 1}: {saveError}");
 		}
 	}
 
