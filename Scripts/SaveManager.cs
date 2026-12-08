@@ -14,6 +14,7 @@ public partial class SaveManager : Node
 	private string _sessionBossCheckpointScenePath = string.Empty;
 	private float _autosaveRemaining;
 	private bool _restorePending;
+	private bool _restoreFullHealthAfterReload;
 
 	public override void _EnterTree()
 	{
@@ -100,11 +101,13 @@ public partial class SaveManager : Node
 		}
 
 		bool shouldRestore = _restorePending && scenePath == _pendingRestoreScenePath;
+		bool restoreFullHealth = shouldRestore && _restoreFullHealthAfterReload;
 		_restorePending = false;
 		_pendingRestoreScenePath = string.Empty;
+		_restoreFullHealthAfterReload = false;
 		if (shouldRestore)
 		{
-			if (!RestoreCheckpoint(_activeSlot))
+			if (!RestoreCheckpoint(_activeSlot, restoreFullHealth))
 			{
 				return;
 			}
@@ -305,6 +308,11 @@ public partial class SaveManager : Node
 
 	public void PrepareCheckpointRestore()
 	{
+		PrepareCheckpointRestore(false);
+	}
+
+	public void PrepareCheckpointRestore(bool restoreFullHealth)
+	{
 		if (_activeSlot < 0)
 		{
 			return;
@@ -332,12 +340,14 @@ public partial class SaveManager : Node
 
 		_restorePending = true;
 		_pendingRestoreScenePath = scenePath;
+		_restoreFullHealthAfterReload = restoreFullHealth;
 	}
 
 	public void CancelCheckpointRestore()
 	{
 		_restorePending = false;
 		_pendingRestoreScenePath = string.Empty;
+		_restoreFullHealthAfterReload = false;
 	}
 
 	public void ClearBossCheckpoint()
@@ -410,6 +420,7 @@ public partial class SaveManager : Node
 		_lastObservedScenePath = PrologueScenePath;
 		_restorePending = false;
 		_pendingRestoreScenePath = string.Empty;
+		_restoreFullHealthAfterReload = false;
 		return ChangeToScene(PrologueScenePath);
 	}
 
@@ -440,6 +451,7 @@ public partial class SaveManager : Node
 		_sessionBossCheckpointScenePath = string.Empty;
 		_restorePending = true;
 		_pendingRestoreScenePath = scenePath;
+		_restoreFullHealthAfterReload = false;
 		bool changed = ChangeToScene(scenePath);
 		if (!changed)
 		{
@@ -613,6 +625,11 @@ public partial class SaveManager : Node
 
 	private bool RestoreCheckpoint(int slot)
 	{
+		return RestoreCheckpoint(slot, false);
+	}
+
+	private bool RestoreCheckpoint(int slot, bool restoreFullHealth)
+	{
 		var config = new ConfigFile();
 		Error loadError = config.Load(GetSlotPath(slot));
 		if (loadError != Error.Ok)
@@ -657,6 +674,11 @@ public partial class SaveManager : Node
 			if (!health.RestoreHealth(currentHealth, maxHealth))
 			{
 				return false;
+			}
+
+			if (restoreFullHealth)
+			{
+				health.RestoreHealth(health.MaxHealth, health.MaxHealth);
 			}
 
 			player.GlobalPosition = new Vector2(x, y);
