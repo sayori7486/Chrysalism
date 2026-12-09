@@ -10,10 +10,13 @@ region = Rect2(0, 0, 16, 16)
 size = Vector2(8, 12)
 
 [node name="cat_emmi" type="CharacterBody2D" unique_id=729398388]
+collision_layer = 1
+collision_mask = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1142819512]
 texture = SubResource("AtlasTexture_emmi_down")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1249397887]
+disabled = true
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_mkerq")

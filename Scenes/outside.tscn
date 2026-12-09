@@ -111,8 +111,8 @@ CharactersPerSecond = 12.0
 
 [node name="ControlsTutorial" type="Node" parent="." unique_id=146877548]
 script = ExtResource("16_controls_tutorial")
-Hints = Array[String](["J - Atacar"])
-TriggerActions = Array[String](["attack"])
+Hints = Array[String](["J - Atacar", "K - Ultimate (carregue com 5 acertos)"])
+TriggerActions = Array[String](["attack", "ultimate"])
 
 [node name="Actors" type="Node2D" parent="." unique_id=1542634607]
 y_sort_enabled = true

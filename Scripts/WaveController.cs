@@ -290,6 +290,7 @@ public partial class WaveController : Node2D
 			}
 
 			_emmi.Visible = false;
+			_emmi.GetNode<CollisionShape2D>("CollisionShape2D").Disabled = true;
 		}
 
 		foreach (Node actor in _actors.GetChildren())
@@ -1041,8 +1042,10 @@ public partial class WaveController : Node2D
 		_emmi.Visible = true;
 		Sprite2D emmiSprite = _emmi.GetNode<Sprite2D>("Sprite2D");
 		emmiSprite.Visible = true;
-		emmiSprite.ZAsRelative = false;
-		emmiSprite.ZIndex = 4096;
+		emmiSprite.ZAsRelative = true;
+		emmiSprite.ZIndex = 0;
+		_emmi.GetNode<CollisionShape2D>("CollisionShape2D")
+			.SetDeferred("disabled", false);
 		_emmiAvailable = true;
 		_inventoryHud?.SetObjectiveText(
 			"Aproxime-se da Biscuit.",

@@ -62,6 +62,7 @@ public partial class Player : CharacterBody2D
 		Collectible.EffectType.Slowdown,
 		Collectible.EffectType.Rainbow
 	];
+	private readonly List<PhysicsBody2D> _dashCollisionExceptions = new();
 	private Color _baseSpriteColor;
 	private float _rainbowHue;
 	private string _facing = "down";
@@ -524,6 +525,7 @@ public partial class Player : CharacterBody2D
 	private void MoveDuringDash(float delta)
 	{
 		_dashTimeRemaining = Mathf.Max(0.0f, _dashTimeRemaining - delta);
+		SetDashEnemyCollisionExceptions(true);
 		Velocity = _dashDirection * Speed * GetSpeedMultiplier() * DashSpeedMultiplier;
 		MoveAndSlide();
 		UpdateMovementAnimation(_dashDirection);
@@ -531,7 +533,46 @@ public partial class Player : CharacterBody2D
 		if (_dashTimeRemaining <= 0.0f)
 		{
 			Velocity = Vector2.Zero;
+			SetDashEnemyCollisionExceptions(false);
 		}
+	}
+
+	private void SetDashEnemyCollisionExceptions(bool enabled)
+	{
+		if (enabled)
+		{
+			foreach (Node node in GetTree().GetNodesInGroup("enemies"))
+			{
+				if (node is not PhysicsBody2D enemy || !enemy.IsInsideTree())
+				{
+					continue;
+				}
+
+				if (_dashCollisionExceptions.Contains(enemy))
+				{
+					continue;
+				}
+
+				AddCollisionExceptionWith(enemy);
+				enemy.AddCollisionExceptionWith(this);
+				_dashCollisionExceptions.Add(enemy);
+			}
+
+			return;
+		}
+
+		foreach (PhysicsBody2D enemy in _dashCollisionExceptions)
+		{
+			if (!GodotObject.IsInstanceValid(enemy) || !enemy.IsInsideTree())
+			{
+				continue;
+			}
+
+			RemoveCollisionExceptionWith(enemy);
+			enemy.RemoveCollisionExceptionWith(this);
+		}
+
+		_dashCollisionExceptions.Clear();
 	}
 
 	private void UpdateStamina(float delta)
