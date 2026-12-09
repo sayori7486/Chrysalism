@@ -8,13 +8,19 @@ public partial class SaveManager : Node
 	private const string MainMenuScenePath = "res://Scenes/menu.tscn";
 	private const string CreditsScenePath = "res://Scenes/creditos.tscn";
 	private const float AutosaveIntervalSeconds = 2.0f;
+	private const string BossRestartPositionXKey = "boss_restart_position_x";
+	private const string BossRestartPositionYKey = "boss_restart_position_y";
 	private int _activeSlot = -1;
 	private string _lastObservedScenePath = string.Empty;
 	private string _pendingRestoreScenePath = string.Empty;
 	private string _sessionBossCheckpointScenePath = string.Empty;
+	private string _phaseRestartScenePath = string.Empty;
+	private Vector2 _sessionBossRestartPosition;
 	private float _autosaveRemaining;
 	private bool _restorePending;
 	private bool _restoreFullHealthAfterReload;
+	private bool _phaseRestartPending;
+	private bool _hasSessionBossRestartPosition;
 
 	public override void _EnterTree()
 	{
@@ -69,14 +75,30 @@ public partial class SaveManager : Node
 			&& !scenePath.EndsWith("/game_over.tscn"))
 		{
 			_sessionBossCheckpointScenePath = string.Empty;
+			_hasSessionBossRestartPosition = false;
+		}
+
+		bool restartAtPhaseStart = _phaseRestartPending
+			&& scenePath == _phaseRestartScenePath;
+		if (_phaseRestartPending && !restartAtPhaseStart)
+		{
+			ClearPhaseRestart();
 		}
 
 		if (_activeSlot < 0)
 		{
+			if (restartAtPhaseStart)
+			{
+				RestartPlayerAtPhaseStart(scenePath);
+				ClearPhaseRestart();
+			}
+
 			return;
 		}
 
-		if (scenePath == _lastObservedScenePath && !_restorePending)
+		if (scenePath == _lastObservedScenePath
+			&& !_restorePending
+			&& !restartAtPhaseStart)
 		{
 			return;
 		}
@@ -97,6 +119,11 @@ public partial class SaveManager : Node
 			|| scenePath.EndsWith("/game_over.tscn")
 			|| scenePath.EndsWith("/final_scene.tscn"))
 		{
+			if (restartAtPhaseStart)
+			{
+				ClearPhaseRestart();
+			}
+
 			return;
 		}
 
@@ -107,10 +134,20 @@ public partial class SaveManager : Node
 		_restoreFullHealthAfterReload = false;
 		if (shouldRestore)
 		{
-			if (!RestoreCheckpoint(_activeSlot, restoreFullHealth))
+			if (!RestoreCheckpoint(
+				_activeSlot,
+				restoreFullHealth,
+				restorePlayerPosition: !restartAtPhaseStart
+			))
 			{
 				return;
 			}
+		}
+
+		if (restartAtPhaseStart)
+		{
+			RestartPlayerAtPhaseStart(scenePath);
+			ClearPhaseRestart();
 		}
 
 		SaveCheckpoint(_activeSlot, scenePath);
@@ -153,9 +190,25 @@ public partial class SaveManager : Node
 			return;
 		}
 
+		if (GetTree().GetFirstNodeInGroup("player") is not Player player)
+		{
+			GD.PushError("SaveManager cannot create a boss checkpoint without a player.");
+			return;
+		}
+
+		Vector2 bossRestartPosition = player.GlobalPosition;
+		if (!float.IsFinite(bossRestartPosition.X)
+			|| !float.IsFinite(bossRestartPosition.Y))
+		{
+			GD.PushError("SaveManager cannot save an invalid boss restart position.");
+			return;
+		}
+
+		_sessionBossCheckpointScenePath = scenePath;
+		_sessionBossRestartPosition = bossRestartPosition;
+		_hasSessionBossRestartPosition = true;
 		if (_activeSlot < 0)
 		{
-			_sessionBossCheckpointScenePath = scenePath;
 			return;
 		}
 
@@ -176,6 +229,8 @@ public partial class SaveManager : Node
 		}
 
 		config.SetValue("save", "boss_checkpoint_scene_path", scenePath);
+		config.SetValue("save", BossRestartPositionXKey, bossRestartPosition.X);
+		config.SetValue("save", BossRestartPositionYKey, bossRestartPosition.Y);
 		Error saveError = config.Save(GetSlotPath(_activeSlot));
 		if (saveError != Error.Ok)
 		{
@@ -189,6 +244,7 @@ public partial class SaveManager : Node
 		if (_activeSlot < 0)
 		{
 			_sessionBossCheckpointScenePath = string.Empty;
+			_hasSessionBossRestartPosition = false;
 			return false;
 		}
 
@@ -223,6 +279,8 @@ public partial class SaveManager : Node
 		}
 
 		config.SetValue("save", "boss_checkpoint_scene_path", "");
+		config.SetValue("save", BossRestartPositionXKey, 0.0);
+		config.SetValue("save", BossRestartPositionYKey, 0.0);
 		config.SetValue("save", "post_boss_checkpoint_scene_path", scenePath);
 		config.SetValue("save", "post_boss_emmi_position_x", emmiPosition.X);
 		config.SetValue("save", "post_boss_emmi_position_y", emmiPosition.Y);
@@ -234,6 +292,7 @@ public partial class SaveManager : Node
 		}
 
 		_sessionBossCheckpointScenePath = string.Empty;
+		_hasSessionBossRestartPosition = false;
 		return true;
 	}
 
@@ -343,16 +402,34 @@ public partial class SaveManager : Node
 		_restoreFullHealthAfterReload = restoreFullHealth;
 	}
 
+	public void PreparePhaseRestart(bool restoreFullHealth)
+	{
+		Node scene = GetTree().CurrentScene;
+		string scenePath = scene?.SceneFilePath ?? string.Empty;
+		if (string.IsNullOrWhiteSpace(scenePath))
+		{
+			GD.PushError("SaveManager cannot restart a phase without a current scene.");
+			return;
+		}
+
+		CancelCheckpointRestore();
+		_phaseRestartPending = true;
+		_phaseRestartScenePath = scenePath;
+		PrepareCheckpointRestore(restoreFullHealth);
+	}
+
 	public void CancelCheckpointRestore()
 	{
 		_restorePending = false;
 		_pendingRestoreScenePath = string.Empty;
 		_restoreFullHealthAfterReload = false;
+		ClearPhaseRestart();
 	}
 
 	public void ClearBossCheckpoint()
 	{
 		_sessionBossCheckpointScenePath = string.Empty;
+		_hasSessionBossRestartPosition = false;
 		if (_activeSlot < 0)
 		{
 			return;
@@ -367,6 +444,8 @@ public partial class SaveManager : Node
 		}
 
 		config.SetValue("save", "boss_checkpoint_scene_path", "");
+		config.SetValue("save", BossRestartPositionXKey, 0.0);
+		config.SetValue("save", BossRestartPositionYKey, 0.0);
 		Error saveError = config.Save(GetSlotPath(_activeSlot));
 		if (saveError != Error.Ok)
 		{
@@ -417,10 +496,12 @@ public partial class SaveManager : Node
 
 		_activeSlot = slot;
 		_sessionBossCheckpointScenePath = string.Empty;
+		_hasSessionBossRestartPosition = false;
 		_lastObservedScenePath = PrologueScenePath;
 		_restorePending = false;
 		_pendingRestoreScenePath = string.Empty;
 		_restoreFullHealthAfterReload = false;
+		ClearPhaseRestart();
 		return ChangeToScene(PrologueScenePath);
 	}
 
@@ -449,9 +530,11 @@ public partial class SaveManager : Node
 
 		_activeSlot = slot;
 		_sessionBossCheckpointScenePath = string.Empty;
+		_hasSessionBossRestartPosition = false;
 		_restorePending = true;
 		_pendingRestoreScenePath = scenePath;
 		_restoreFullHealthAfterReload = false;
+		ClearPhaseRestart();
 		bool changed = ChangeToScene(scenePath);
 		if (!changed)
 		{
@@ -483,6 +566,8 @@ public partial class SaveManager : Node
 		{
 			_activeSlot = -1;
 			_sessionBossCheckpointScenePath = string.Empty;
+			_hasSessionBossRestartPosition = false;
+			ClearPhaseRestart();
 		}
 
 		return true;
@@ -530,6 +615,8 @@ public partial class SaveManager : Node
 		{
 			config.SetValue("save", "boss_checkpoint_scene_path", "");
 			config.SetValue("save", "post_boss_checkpoint_scene_path", "");
+			config.SetValue("save", BossRestartPositionXKey, 0.0);
+			config.SetValue("save", BossRestartPositionYKey, 0.0);
 		}
 
 		config.SetValue("save", "scene_path", scenePath);
@@ -601,6 +688,8 @@ public partial class SaveManager : Node
 		if (!string.IsNullOrWhiteSpace(bossScenePath) && bossScenePath != scenePath)
 		{
 			config.SetValue("save", "boss_checkpoint_scene_path", "");
+			config.SetValue("save", BossRestartPositionXKey, 0.0);
+			config.SetValue("save", BossRestartPositionYKey, 0.0);
 			changed = true;
 		}
 
@@ -628,7 +717,11 @@ public partial class SaveManager : Node
 		return RestoreCheckpoint(slot, false);
 	}
 
-	private bool RestoreCheckpoint(int slot, bool restoreFullHealth)
+	private bool RestoreCheckpoint(
+		int slot,
+		bool restoreFullHealth,
+		bool restorePlayerPosition = true
+	)
 	{
 		var config = new ConfigFile();
 		Error loadError = config.Load(GetSlotPath(slot));
@@ -681,7 +774,11 @@ public partial class SaveManager : Node
 				health.RestoreHealth(health.MaxHealth, health.MaxHealth);
 			}
 
-			player.GlobalPosition = new Vector2(x, y);
+			if (restorePlayerPosition)
+			{
+				player.GlobalPosition = new Vector2(x, y);
+			}
+
 			player.Velocity = Vector2.Zero;
 		}
 
@@ -712,6 +809,79 @@ public partial class SaveManager : Node
 		}
 
 		return true;
+	}
+
+	private void RestartPlayerAtPhaseStart(string scenePath)
+	{
+		if (GetTree().GetFirstNodeInGroup("player") is not Player player)
+		{
+			GD.PushError("SaveManager cannot restart a phase without a player.");
+			return;
+		}
+
+		if (TryGetBossRestartPosition(scenePath, out Vector2 bossRestartPosition))
+		{
+			player.GlobalPosition = bossRestartPosition;
+		}
+
+		player.Velocity = Vector2.Zero;
+	}
+
+	private bool TryGetBossRestartPosition(string scenePath, out Vector2 position)
+	{
+		position = Vector2.Zero;
+		if (_sessionBossCheckpointScenePath == scenePath
+			&& _hasSessionBossRestartPosition)
+		{
+			position = _sessionBossRestartPosition;
+			return true;
+		}
+
+		if (_activeSlot < 0)
+		{
+			return false;
+		}
+
+		var config = new ConfigFile();
+		Error loadError = config.Load(GetSlotPath(_activeSlot));
+		if (loadError == Error.FileNotFound)
+		{
+			return false;
+		}
+
+		if (loadError != Error.Ok)
+		{
+			GD.PushError($"Could not load the boss restart position for slot {_activeSlot + 1}: {loadError}");
+			return false;
+		}
+
+		if (config.GetValue("save", "boss_checkpoint_scene_path", "").AsString() != scenePath)
+		{
+			return false;
+		}
+
+		if (!config.HasSectionKey("save", BossRestartPositionXKey)
+			|| !config.HasSectionKey("save", BossRestartPositionYKey))
+		{
+			return false;
+		}
+
+		float x = (float)config.GetValue("save", BossRestartPositionXKey, 0.0).AsDouble();
+		float y = (float)config.GetValue("save", BossRestartPositionYKey, 0.0).AsDouble();
+		if (!float.IsFinite(x) || !float.IsFinite(y))
+		{
+			GD.PushError($"Save slot {_activeSlot + 1} contains an invalid boss restart position.");
+			return false;
+		}
+
+		position = new Vector2(x, y);
+		return true;
+	}
+
+	private void ClearPhaseRestart()
+	{
+		_phaseRestartPending = false;
+		_phaseRestartScenePath = string.Empty;
 	}
 
 	private bool ChangeToScene(string scenePath)

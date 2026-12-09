@@ -96,7 +96,7 @@ public partial class GameOverScreen : CanvasLayer
 
 		GetTree().Paused = false;
 		SaveManager saveManager = GetNode<SaveManager>("/root/SaveManager");
-		saveManager.PrepareCheckpointRestore(restoreFullHealth: true);
+		saveManager.PreparePhaseRestart(restoreFullHealth: true);
 		Error error = GetTree().ReloadCurrentScene();
 		if (error != Error.Ok)
 		{

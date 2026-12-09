@@ -52,7 +52,7 @@ theme_override_colors/font_color = Color(1, 0.93, 0.96, 1)
 theme_override_colors/font_outline_color = Color(0.32, 0.1, 0.22, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 8
-text = "Aperte ESPAÇO para tentar novamente."
+text = "Aperte ESPAÇO ou toque na tela para tentar novamente."
 horizontal_alignment = 1
 vertical_alignment = 1
 

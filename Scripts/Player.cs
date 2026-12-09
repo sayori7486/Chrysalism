@@ -13,8 +13,6 @@ public partial class Player : CharacterBody2D
 	private const int SuccessfulHitsForUltimate = 5;
 	private const int UltimateImpactFrame = 3;
 	private const float UltimateDamage = 5.0f;
-	private const float UltimateAttackRange = 80.0f;
-	private const float UltimateAttackHalfWidth = 22.0f;
 	private const float UltimateHorizontalSpriteOffset = 101.0f;
 	private const float UltimateVerticalSpriteOffset = 6.0f;
 	private const float BossArenaCameraMinimumY = -550.0f;
@@ -735,6 +733,15 @@ public partial class Player : CharacterBody2D
 			-attackDirection.Y,
 			attackDirection.X
 		);
+		if (!TryGetUltimateAttackBounds(
+			attackDirection,
+			perpendicularDirection,
+			out float attackRange,
+			out float attackHalfWidth
+		))
+		{
+			return;
+		}
 
 		foreach (Node node in GetTree().GetNodesInGroup("enemies"))
 		{
@@ -749,15 +756,15 @@ public partial class Player : CharacterBody2D
 				toEnemy.Dot(perpendicularDirection)
 			);
 			bool attackingKenopsia = _bossArenaActive && enemy is KenopsiaBoss;
-			float attackRange = attackingKenopsia
+			float enemyAttackRange = attackingKenopsia
 				? 500.0f
-				: UltimateAttackRange;
-			float attackHalfWidth = attackingKenopsia
+				: attackRange;
+			float enemyAttackHalfWidth = attackingKenopsia
 				? 96.0f
-				: UltimateAttackHalfWidth;
+				: attackHalfWidth;
 			if (distanceAlongAttack < 0.0f
-				|| distanceAlongAttack > attackRange
-				|| distanceAcrossAttack > attackHalfWidth)
+				|| distanceAlongAttack > enemyAttackRange
+				|| distanceAcrossAttack > enemyAttackHalfWidth)
 			{
 				continue;
 			}
@@ -781,6 +788,59 @@ public partial class Player : CharacterBody2D
 				worm.TakeDamage(UltimateDamage, attackDirection);
 			}
 		}
+	}
+
+	private bool TryGetUltimateAttackBounds(
+		Vector2 attackDirection,
+		Vector2 perpendicularDirection,
+		out float attackRange,
+		out float attackHalfWidth
+	)
+	{
+		attackRange = 0.0f;
+		attackHalfWidth = 0.0f;
+		Texture2D frameTexture = _sprite.SpriteFrames.GetFrameTexture(
+			_sprite.Animation,
+			_sprite.Frame
+		);
+		Rect2 visibleBounds = frameTexture.GetImage().GetUsedRect();
+		if (visibleBounds.Size == Vector2.Zero)
+		{
+			GD.PushError(
+				$"Ultimate animation '{_sprite.Animation}' frame {_sprite.Frame} has no visible pixels."
+			);
+			return false;
+		}
+
+		Vector2 textureCenter = frameTexture.GetSize() / 2.0f;
+		Vector2[] visibleCorners =
+		[
+			visibleBounds.Position,
+			new(visibleBounds.End.X, visibleBounds.Position.Y),
+			new(visibleBounds.Position.X, visibleBounds.End.Y),
+			visibleBounds.End
+		];
+		foreach (Vector2 visibleCorner in visibleCorners)
+		{
+			Vector2 spriteOffset = visibleCorner - textureCenter;
+			if (_sprite.FlipH)
+			{
+				spriteOffset.X = -spriteOffset.X;
+			}
+
+			Vector2 visiblePoint = _sprite.ToGlobal(_sprite.Offset + spriteOffset);
+			Vector2 fromPlayer = visiblePoint - GlobalPosition;
+			attackRange = Mathf.Max(
+				attackRange,
+				fromPlayer.Dot(attackDirection)
+			);
+			attackHalfWidth = Mathf.Max(
+				attackHalfWidth,
+				Mathf.Abs(fromPlayer.Dot(perpendicularDirection))
+			);
+		}
+
+		return true;
 	}
 
 	private void OnProjectileEnemyHit()

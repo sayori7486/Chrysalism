@@ -28,6 +28,7 @@ public partial class Projectile : Area2D
 	private float _initialAlpha;
 	private float _distanceTravelled;
 	private float _lifetimeRemaining;
+	private bool _hitEnemy;
 
 	public override void _Ready()
 	{
@@ -36,6 +37,7 @@ public partial class Projectile : Area2D
 		_initialAlpha = _sprite.Modulate.A;
 		_lifetimeRemaining = LifetimeSeconds;
 		BodyEntered += OnBodyEntered;
+		AreaEntered += OnAreaEntered;
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -62,6 +64,11 @@ public partial class Projectile : Area2D
 
 	private void OnBodyEntered(Node2D body)
 	{
+		if (_hitEnemy)
+		{
+			return;
+		}
+
 		if (body.IsInGroup("player") || body is CatFollower or Collectible)
 		{
 			return;
@@ -96,9 +103,26 @@ public partial class Projectile : Area2D
 
 		if (hitEnemy)
 		{
+			_hitEnemy = true;
 			EmitSignal(SignalName.EnemyHit);
 		}
 
+		QueueFree();
+	}
+
+	private void OnAreaEntered(Area2D area)
+	{
+		if (_hitEnemy
+			|| area.GetParent() is not WormEnemy worm
+			|| worm.IsDefeated
+			|| worm.IsBuried)
+		{
+			return;
+		}
+
+		_hitEnemy = true;
+		worm.TakeDamage(Damage, Direction);
+		EmitSignal(SignalName.EnemyHit);
 		QueueFree();
 	}
 }

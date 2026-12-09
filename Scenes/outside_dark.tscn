@@ -283,10 +283,11 @@ WaitForDialogueBeforeFollowing = false
 [node name="cat_sayori" parent="Actors" unique_id=760190840 instance=ExtResource("8_cat_sayori")]
 position = Vector2(14, -280)
 WaitForDialogueBeforeFollowing = false
+EnemyAttackCooldownSeconds = 3.0
 
 [node name="Biscuit" parent="Actors" unique_id=70398796 instance=ExtResource("15_emmi")]
 visible = false
-position = Vector2(10000, 10000)
+position = Vector2(0, -100)
 
 [node name="Kenopsia" parent="Actors" unique_id=1441404191 instance=ExtResource("16_7i0u8")]
 position = Vector2(30, -426)

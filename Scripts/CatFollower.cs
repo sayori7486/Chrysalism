@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 public partial class CatFollower : CharacterBody2D
@@ -58,6 +59,7 @@ public partial class CatFollower : CharacterBody2D
 	private float _enemyAttackHitTime;
 	private bool _isAttackingEnemy;
 	private bool _enemyAttackHitApplied;
+	private readonly HashSet<ulong> _enemyCollisionExceptionIds = new();
 
 	public override void _EnterTree()
 	{
@@ -107,13 +109,7 @@ public partial class CatFollower : CharacterBody2D
 			}
 		}
 
-		foreach (Node node in GetTree().GetNodesInGroup("enemies"))
-		{
-			if (node is PhysicsBody2D enemy)
-			{
-				AddCollisionExceptionWith(enemy);
-			}
-		}
+		UpdateEnemyCollisionExceptions();
 
 		foreach (Node node in GetTree().GetNodesInGroup("cat_followers"))
 		{
@@ -141,8 +137,24 @@ public partial class CatFollower : CharacterBody2D
 		dialogue.DialogueFinished += StartFollowing;
 	}
 
+	private void UpdateEnemyCollisionExceptions()
+	{
+		foreach (Node node in GetTree().GetNodesInGroup("enemies"))
+		{
+			if (node is not PhysicsBody2D enemy
+				|| !_enemyCollisionExceptionIds.Add(enemy.GetInstanceId()))
+			{
+				continue;
+			}
+
+			AddCollisionExceptionWith(enemy);
+			enemy.AddCollisionExceptionWith(this);
+		}
+	}
+
 	public override void _PhysicsProcess(double delta)
 	{
+		UpdateEnemyCollisionExceptions();
 		if (!_isFollowing)
 		{
 			return;

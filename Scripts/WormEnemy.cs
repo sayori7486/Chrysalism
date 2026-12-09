@@ -4,6 +4,7 @@ public partial class WormEnemy : CharacterBody2D
 {
 	private const uint VisibleCollisionLayer = 1;
 	private const uint BuriedCollisionLayer = 0;
+	private const uint ProjectileHurtboxCollisionLayer = 4;
 	private const float OrbSpawnDistance = 18.0f;
 	private const float DefaultDetectionRange = 70.0f;
 	private const float DefaultAttackIntervalSeconds = 3.0f;
@@ -25,6 +26,7 @@ public partial class WormEnemy : CharacterBody2D
 	public float AttackIntervalSeconds { get; set; } = DefaultAttackIntervalSeconds;
 
 	private AnimatedSprite2D _sprite = null!;
+	private Area2D _projectileHurtbox = null!;
 	private Player _player = null!;
 	private float _currentHealth;
 	private float _attackIntervalRemaining;
@@ -49,6 +51,13 @@ public partial class WormEnemy : CharacterBody2D
 	public override void _Ready()
 	{
 		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		_projectileHurtbox = GetNodeOrNull<Area2D>("ProjectileHurtbox")!;
+		if (_projectileHurtbox == null)
+		{
+			GD.PushError("WormEnemy could not find its projectile hurtbox.");
+			return;
+		}
+
 		if (OrbScene == null
 			|| MaxHealth < 1
 			|| !float.IsFinite(DetectionRange)
@@ -134,6 +143,7 @@ public partial class WormEnemy : CharacterBody2D
 		{
 			_sprite.Stop();
 			CollisionLayer = BuriedCollisionLayer;
+			_projectileHurtbox.CollisionLayer = BuriedCollisionLayer;
 			EmitSignal(SignalName.Defeated);
 		}
 
@@ -195,9 +205,13 @@ public partial class WormEnemy : CharacterBody2D
 
 	private void UpdateCollisionLayer()
 	{
-		CollisionLayer = IsBuried
+		bool isBuried = IsBuried;
+		CollisionLayer = isBuried
 			? BuriedCollisionLayer
 			: VisibleCollisionLayer;
+		_projectileHurtbox.CollisionLayer = isBuried
+			? BuriedCollisionLayer
+			: ProjectileHurtboxCollisionLayer;
 	}
 
 	private void LaunchOrbAtPlayer()

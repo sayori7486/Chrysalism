@@ -331,6 +331,7 @@ script = ExtResource("5_cat_follower")
 FollowSpeed = 70.0
 FollowDistance = 48.0
 AttackEnemies = true
+EnemyAttackCooldownSeconds = 1.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1602935324]
 sprite_frames = SubResource("SpriteFrames_mkerq")

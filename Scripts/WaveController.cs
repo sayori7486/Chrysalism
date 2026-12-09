@@ -10,9 +10,10 @@ public partial class WaveController : Node2D
 	private const string CastleScenePath = "res://Scenes/castle.tscn";
 	private const string OutsideDarkScenePath = "res://Scenes/outside_dark.tscn";
 	private const string FinalScenePath = "res://Scenes/final_scene.tscn";
-	private const float FinalBossMusicVolumeDb = -8.0f;
+	private const string BossRoarPath = "res://Music/dragon-studio-dragon-roar-2-364479.mp3";
+	private const float FinalBossMusicVolumeDb = -3.0f;
 	private const float MusicFadeDuration = 1.0f;
-	private const float BossArenaCameraZoom = 0.3f;
+	private const float BossArenaCameraZoom = 0.35f;
 	private const float FinalBossKnockbackSpeed = 60.0f;
 	private const float FinalBossKnockbackDurationSeconds = 0.1f;
 	private const float CastleDoorDistance = 48.0f;
@@ -365,7 +366,8 @@ public partial class WaveController : Node2D
 			_waveNumber = EnemiesPerWave.Length;
 			_wavesComplete = true;
 			_emmiAvailable = false;
-			RevealEmmiAt(emmiPosition);
+			_emmi.GlobalPosition = emmiPosition;
+			RevealEmmi();
 			_inventoryHud?.SetObjectiveText(
 				"Aproxime-se da Biscuit.",
 				showOverlay: true
@@ -874,15 +876,10 @@ public partial class WaveController : Node2D
 		slime.KnockbackDurationSeconds = FinalBossKnockbackDurationSeconds;
 		slime.Scale = Vector2.One * FinalBossScale;
 		slime.Defeated += OnEnemyDefeated;
-		slime.Defeated += () => OnFinalBossDefeated(slime.GlobalPosition);
-		Vector2 bossDefeatPosition = position;
-		if (InteractWithEmmiAfterBoss)
-		{
-			slime.Defeated += () => bossDefeatPosition = slime.GlobalPosition;
-			slime.TreeExiting += () => RevealEmmiAt(bossDefeatPosition);
-		}
+		slime.Defeated += OnFinalBossDefeated;
 
 		_actors.AddChild(slime);
+		PlayBossRoar();
 		SaveBossCheckpointIfNeeded();
 		TransitionToFinalBossMusic();
 	}
@@ -938,16 +935,11 @@ public partial class WaveController : Node2D
 			return false;
 		}
 
-		boss.Defeated += () => OnBossDefeated(boss.GlobalPosition);
+		PlayBossRoar();
+		boss.Defeated += OnBossDefeated;
 		if (trackForWave)
 		{
 			boss.Defeated += OnEnemyDefeated;
-			if (InteractWithEmmiAfterBoss)
-			{
-				Vector2 bossDefeatPosition = boss.GlobalPosition;
-				boss.Defeated += () => bossDefeatPosition = boss.GlobalPosition;
-				boss.TreeExiting += () => RevealEmmiAt(bossDefeatPosition);
-			}
 		}
 
 		_player.EnterBossArena(BossArenaCameraZoom);
@@ -959,18 +951,38 @@ public partial class WaveController : Node2D
 		return true;
 	}
 
-	private void OnBossDefeated(Vector2 bossPosition)
+	private void PlayBossRoar()
 	{
-		_player.SetBossArenaActive(false);
-		OnFinalBossDefeated(bossPosition);
+		AudioStreamMP3 roar = GD.Load<AudioStreamMP3>(BossRoarPath);
+		if (roar == null)
+		{
+			GD.PushError($"WaveController could not load boss roar '{BossRoarPath}'.");
+			return;
+		}
+
+		roar.Loop = false;
+		var player = new AudioStreamPlayer
+		{
+			Stream = roar,
+		};
+		player.Finished += () => player.QueueFree();
+		AddChild(player);
+		player.Play();
 	}
 
-	private void OnFinalBossDefeated(Vector2 bossPosition)
+	private void OnBossDefeated()
+	{
+		_player.SetBossArenaActive(false);
+		OnFinalBossDefeated();
+	}
+
+	private void OnFinalBossDefeated()
 	{
 		SaveManager saveManager = GetNode<SaveManager>("/root/SaveManager");
 		if (InteractWithEmmiAfterBoss)
 		{
-			saveManager.SavePostBossCheckpoint(bossPosition);
+			saveManager.SavePostBossCheckpoint(_emmi.GlobalPosition);
+			RevealEmmi();
 		}
 		else
 		{
@@ -1019,14 +1031,13 @@ public partial class WaveController : Node2D
 		return false;
 	}
 
-	private void RevealEmmiAt(Vector2 position)
+	private void RevealEmmi()
 	{
 		if (_emmiAvailable)
 		{
 			return;
 		}
 
-		_emmi.GlobalPosition = position;
 		_emmi.Visible = true;
 		Sprite2D emmiSprite = _emmi.GetNode<Sprite2D>("Sprite2D");
 		emmiSprite.Visible = true;
